@@ -67,8 +67,8 @@ final class ThreadViewModel: ObservableObject {
     var shareURL: URL { URL(string: "https://bbs.binmt.cc/thread-\(tid)-1-1.html")! }
     var refererURL: String { "https://bbs.binmt.cc/forum.php?mod=viewthread&tid=\(tid)&mobile=2" }
 
-    func loadInitial() async {
-        guard !hasLoaded else { return }
+    func loadInitial(force: Bool = false) async {
+        if hasLoaded && !force { return }
         hasLoaded = true
         await loadFirstPage(showLoading: true)
         if let pid = initialPid, let loadedDetail = detail, !loadedDetail.posts.contains(where: { $0.pid == pid }) {
@@ -311,7 +311,7 @@ struct ThreadDetailView: View {
                 LoadingStateView(text: "正在加载主题…")
                     .frame(maxWidth: .infinity, maxHeight: .infinity)
             } else if let error = vm.error, vm.detail == nil {
-                ErrorStateView(message: error) { Task { await vm.loadInitial() } }
+                ErrorStateView(message: error) { Task { await vm.loadInitial(force: true) } }
                     .frame(maxWidth: .infinity, maxHeight: .infinity)
             } else if let detail = vm.detail {
                 content(detail)
