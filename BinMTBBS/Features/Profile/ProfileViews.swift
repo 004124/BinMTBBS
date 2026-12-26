@@ -245,10 +245,21 @@ struct ProfileView: View {
 
     private var guestLinks: some View {
         HStack(spacing: 8) {
-            NavigationLink(value: Route.rankings) { ProfileMenuTile(title: "排行榜", subtitle: "看看大神", systemImage: "trophy.fill", tint: .mtOrange) }.buttonStyle(PressableCardButtonStyle())
-            NavigationLink(value: Route.tags) { ProfileMenuTile(title: "标签汇", subtitle: "按标签逛", systemImage: "tag.fill", tint: .mtPurple) }.buttonStyle(PressableCardButtonStyle())
-            NavigationLink(value: Route.search) { ProfileMenuTile(title: "搜索", subtitle: "找帖子", systemImage: "magnifyingglass", tint: .mtAccent) }.buttonStyle(PressableCardButtonStyle())
+            NavigationLink(value: Route.rankings) { guestLink(icon: "trophy.fill", title: "排行榜", tint: .mtOrange) }.buttonStyle(PressableCardButtonStyle())
+            NavigationLink(value: Route.tags) { guestLink(icon: "tag.fill", title: "标签汇", tint: .mtPurple) }.buttonStyle(PressableCardButtonStyle())
+            NavigationLink(value: Route.search) { guestLink(icon: "magnifyingglass", title: "搜索", tint: .mtAccent) }.buttonStyle(PressableCardButtonStyle())
         }
+    }
+
+    private func guestLink(icon: String, title: String, tint: Color) -> some View {
+        HStack(spacing: 6) {
+            Image(systemName: icon).font(.system(size: 12, weight: .semibold)).foregroundStyle(tint)
+            Text(title).font(.system(size: 12.5, weight: .semibold)).foregroundStyle(Color.mtText).lineLimit(1)
+        }
+        .frame(maxWidth: .infinity)
+        .padding(.vertical, 11)
+        .background(Color.mtCard, in: RoundedRectangle(cornerRadius: 13, style: .continuous))
+        .overlay(RoundedRectangle(cornerRadius: 13, style: .continuous).stroke(Color.mtSeparator.opacity(0.6), lineWidth: 0.5))
     }
 
     private var settingsCard: some View {

@@ -295,6 +295,7 @@ enum NoticeParser {
                 ?? row.first(where: { $0.hasClass("notice-list-time") })
                 ?? row.first(where: { $0.hasClass("top_time") })
                 ?? row.first(where: { $0.hasClass("ftime") })
+                ?? row.first(where: { $0.hasClass("f_d") && $0 !== body && !$0.text.isEmpty })
             let time = normalizedSpace(timeNode?.text ?? "").replacingOccurrences(of: "屏蔽", with: "").trimmingCharacters(in: .whitespaces)
             let avatar = row.find("img").map { ForumHTML.absolute(pickImageSource($0) ?? $0.attr("src")) } ?? ""
             var target: NoticeTarget = .none

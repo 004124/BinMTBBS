@@ -191,6 +191,9 @@ final class AppState: ObservableObject {
         case "thread":
             let tid = index + 2 < arguments.count ? (Int(arguments[index + 2]) ?? 178699) : 178699
             webRoute = .thread(tid: tid, pid: nil)
+        case "user":
+            let uid = index + 2 < arguments.count ? (Int(arguments[index + 2]) ?? 145345) : 145345
+            webRoute = .user(uid: uid)
         case "forum":
             webRoute = .forum(fid: 2, name: "版本发布")
         case "search":

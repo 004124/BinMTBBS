@@ -561,7 +561,7 @@ enum ThreadParser {
 
         var floor = ""
         if let f = top?.first(where: { $0.tag == "span" && $0.hasClass("y") }) { floor = f.text }
-        if floor.isEmpty, let f = top?.first(where: { $0.hasClass("f_d") && $0.tag != "span" }) { floor = f.text }
+        if floor.contains("来自") { floor = "" }
 
         let contentNode = node.first(where: { $0.hasClass("comiis_messages") })
             ?? node.first(where: { $0.hasClass("comiis_message_table") })
@@ -587,6 +587,7 @@ enum ThreadParser {
         }
 
         let isFirst = page == 1 && index == 0
+        if isFirst { floor = "" }
         let topIsV1 = top?.hasClass("comiis_postli_topv1") ?? false
         let isOP = isFirst || topIsV1
         let topText = top?.text ?? ""

@@ -61,6 +61,12 @@ jobs:
           capture 08-profile -smokeRoute profile
           capture 09-signin -smokeRoute signIn
           capture 10-messages -smokeRoute messages
+          capture 11-dark-home -mtbbs.appearance dark
+          capture 12-user -smokeRoute user 145345
+          capture 13-tags -smokeRoute tags
+          capture 14-about -smokeRoute about
+          capture 15-rich-thread -smokeRoute thread 156696
+          capture 16-dark-thread -smokeRoute thread 178699 -mtbbs.appearance dark
           xcrun simctl spawn "$SIM_DEVICE" log show --last 4m --predicate 'process == "BinMTBBS"' --style compact | tail -160 || true
 
       - name: Upload screenshots

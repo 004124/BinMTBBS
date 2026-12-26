@@ -797,6 +797,7 @@ final class DiscuzAPI {
 
     func fetchRankings(_ kind: RankKind) async throws -> [RankEntry] {
         var query = kind.query
+        query["mod"] = "ranklist"
         query["mobile"] = "2"
         let result = try await http.get("misc.php", query: query)
         return MiscParser.parseRankings(result.text)
