@@ -852,10 +852,21 @@ struct DockHost<Content: View>: View {
     var body: some View {
         content
             .safeAreaInset(edge: .bottom, spacing: 0) {
-                LiquidGlassDock(selection: $app.selectedTab, unread: app.unreadMessages)
-                    .padding(.horizontal, 22)
-                    .padding(.top, 5)
-                    .padding(.bottom, 3)
+                ZStack(alignment: .bottom) {
+                    // 底部渐隐：让列表内容从 Dock 后方自然淡出，不露出抢眼的零碎控件
+                    LinearGradient(
+                        colors: [Color.mtBackground.opacity(0), Color.mtBackground.opacity(0.94)],
+                        startPoint: .top,
+                        endPoint: .bottom
+                    )
+                    .frame(height: 104)
+                    .allowsHitTesting(false)
+
+                    LiquidGlassDock(selection: $app.selectedTab, unread: app.unreadMessages)
+                        .padding(.horizontal, 22)
+                        .padding(.top, 10)
+                        .padding(.bottom, 3)
+                }
             }
     }
 }
