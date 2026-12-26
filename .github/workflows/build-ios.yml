@@ -1,0 +1,44 @@
+name: build-ios
+
+on:
+  push:
+    paths:
+      - 'BinMTBBS/**'
+      - 'BinMTBBS.xcodeproj/**'
+      - 'Fixtures/**'
+      - 'tools/**'
+      - 'build.sh'
+      - '.github/workflows/build-ios.yml'
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: macos-15
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: 解析层冒烟测试（swiftc）
+        run: |
+          swiftc -O -o /tmp/parser-smoke \
+            tools/ParserSmoke/main.swift \
+            BinMTBBS/Models/Models.swift \
+            BinMTBBS/Networking/HTMLParser.swift \
+            BinMTBBS/Networking/ContentParser.swift \
+            BinMTBBS/Networking/ForumParsers.swift \
+            BinMTBBS/Networking/MessageParsers.swift \
+            BinMTBBS/Networking/SessionManager.swift \
+            BinMTBBS/Networking/HTTPClient.swift \
+            BinMTBBS/Networking/DiscuzAPI.swift
+          /tmp/parser-smoke
+
+      - name: 构建未签名 IPA
+        run: |
+          chmod +x build.sh
+          ./build.sh
+
+      - name: 上传构建产物
+        uses: actions/upload-artifact@v4
+        with:
+          name: BinMTBBS-unsigned-ipa
+          path: BinMTBBS-unsigned.ipa
+          if-no-files-found: error

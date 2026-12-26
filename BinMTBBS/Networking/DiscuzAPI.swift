@@ -276,6 +276,23 @@ final class DiscuzAPI {
         return ThreadParser.parseReplyContext(page.text)
     }
 
+    /// 通过 findpost 跳转到某个回复所在的页，用于通知/提醒直达指定楼层。
+    func fetchThreadAtPost(tid: Int, pid: Int) async throws -> ThreadDetail {
+        let result = try await http.get(
+            "forum.php",
+            query: ["mod": "redirect", "goto": "findpost", "ptid": "\(tid)", "pid": "\(pid)", "mobile": "2"],
+            referer: threadReferer(tid)
+        )
+        try throwIfLoginRequired(result)
+        var page = 1
+        let finalURL = result.url.absoluteString
+        if let groups = regexGroups("thread-\\d+-(\\d+)-", in: finalURL), let value = Int(groups[1]) { page = value }
+        else if let groups = regexGroups("[?&]page=(\\d+)", in: finalURL), let value = Int(groups[1]) { page = value }
+        let detail = ThreadParser.parseThreadDetail(result.text, requestedTid: tid, page: page)
+        if detail.posts.isEmpty { return try await fetchThread(tid: tid, page: 1) }
+        return detail
+    }
+
     // MARK: - Replies, comments, likes, favorites, follows
 
     private func landedOnThread(_ result: HTTPResult, tid: Int) -> Bool {
