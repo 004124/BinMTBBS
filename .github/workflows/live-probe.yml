@@ -1,0 +1,29 @@
+name: live-probe
+
+on:
+  push:
+    paths:
+      - 'tools/LiveProbe/**'
+      - 'BinMTBBS/Networking/**'
+      - 'BinMTBBS/Models/**'
+      - '.github/workflows/live-probe.yml'
+  workflow_dispatch:
+
+jobs:
+  probe:
+    runs-on: macos-15
+    steps:
+      - uses: actions/checkout@v4
+      - name: Run live API probe
+        run: |
+          swiftc -O -o /tmp/live-probe \
+            tools/LiveProbe/main.swift \
+            BinMTBBS/Models/Models.swift \
+            BinMTBBS/Networking/HTMLParser.swift \
+            BinMTBBS/Networking/ContentParser.swift \
+            BinMTBBS/Networking/ForumParsers.swift \
+            BinMTBBS/Networking/MessageParsers.swift \
+            BinMTBBS/Networking/SessionManager.swift \
+            BinMTBBS/Networking/HTTPClient.swift \
+            BinMTBBS/Networking/DiscuzAPI.swift
+          /tmp/live-probe
