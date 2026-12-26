@@ -255,7 +255,6 @@ enum ForumListParser {
                 if cls.contains("digest") || cls.contains("jing") { isDigest = true }
                 if cls.contains("lock") || cls.contains("suo") { isLocked = true }
                 if child.tag == "em" && child.text.contains("精华") { isDigest = true }
-                if child.tag == "em" && child.text.contains("置顶") { isDigest = isDigest }
                 if child.tag == "span", let titleAttr = child.attrs["title"], titleAttr.contains("热度") { isHot = true }
             }
             if heading.text.contains("精华") && heading.text.count < 12 { isDigest = true }
@@ -448,7 +447,7 @@ enum ThreadParser {
         let header = root.first(where: { $0.hasClass("comiis_viewtit") })
         var title = header?.first(where: { $0.hasClass("km_tits") })?.text ?? ""
         if title.isEmpty { title = header?.find("h2")?.text ?? "" }
-        if title.isEmpty { title = root.find("title")?.text?.replacingOccurrences(of: " - MT论坛", with: "") ?? "" }
+        if title.isEmpty { title = root.find("title")?.text.replacingOccurrences(of: " - MT论坛", with: "") ?? "" }
         title = normalizedSpace(title)
         let forumLink = root.first(where: { $0.tag == "a" && $0.hasClass("kmtit") })
         let forumName = forumLink?.text ?? ""
