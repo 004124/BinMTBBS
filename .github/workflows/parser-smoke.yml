@@ -1,0 +1,39 @@
+name: parser-smoke
+
+on:
+  push:
+    paths:
+      - 'BinMTBBS/Models/Models.swift'
+      - 'BinMTBBS/Networking/HTMLParser.swift'
+      - 'BinMTBBS/Networking/ContentParser.swift'
+      - 'BinMTBBS/Networking/ForumParsers.swift'
+      - 'BinMTBBS/Networking/MessageParsers.swift'
+      - 'BinMTBBS/Networking/SessionManager.swift'
+      - 'BinMTBBS/Networking/HTTPClient.swift'
+      - 'BinMTBBS/Networking/DiscuzAPI.swift'
+      - 'Fixtures/**'
+      - 'tools/ParserSmoke/**'
+      - '.github/workflows/parser-smoke.yml'
+  workflow_dispatch:
+
+jobs:
+  smoke:
+    runs-on: macos-15
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Compile parser core with swiftc
+        run: |
+          swiftc -O -o /tmp/parser-smoke \
+            tools/ParserSmoke/main.swift \
+            BinMTBBS/Models/Models.swift \
+            BinMTBBS/Networking/HTMLParser.swift \
+            BinMTBBS/Networking/ContentParser.swift \
+            BinMTBBS/Networking/ForumParsers.swift \
+            BinMTBBS/Networking/MessageParsers.swift \
+            BinMTBBS/Networking/SessionManager.swift \
+            BinMTBBS/Networking/HTTPClient.swift \
+            BinMTBBS/Networking/DiscuzAPI.swift
+
+      - name: Run parser smoke tests
+        run: /tmp/parser-smoke
