@@ -68,18 +68,18 @@ enum AcwSolver {
                 q[z] = argChars[x]
             }
         }
-        let u = String(q)
+        let uChars = Array(String(q))
         let keyChars = Array(key)
         var output = ""
         var index = 0
-        let limit = min(u.count, keyChars.count)
-        while index + 1 < limit + 1 && index + 2 <= limit {
-            let a = Int(String(u[index..<(index + 2)]), radix: 16) ?? 0
+        let limit = min(uChars.count, keyChars.count)
+        while index + 2 <= limit {
+            let a = Int(String(uChars[index..<(index + 2)]), radix: 16) ?? 0
             let b = Int(String(keyChars[index..<(index + 2)]), radix: 16) ?? 0
             output += String(format: "%02x", a ^ b)
             index += 2
         }
-        return output.count == u.count ? output : nil
+        return output.count == uChars.count ? output : nil
     }
 }
 
@@ -108,17 +108,16 @@ final class HTTPClient {
 
     func buildURL(_ path: String, query: [String: String]? = nil) -> URL? {
         let trimmed = path.trimmingCharacters(in: .whitespacesAndNewlines)
-        guard var components = URLComponents(string: trimmed, relativeTo: baseURL)?.absoluteURL else { return nil }
+        guard let absolute = URL(string: trimmed, relativeTo: baseURL)?.absoluteURL,
+              var components = URLComponents(url: absolute, resolvingAgainstBaseURL: true) else { return nil }
         if let query = query, !query.isEmpty {
-            guard var comps = URLComponents(url: components, resolvingAgainstBaseURL: true) else { return components }
-            var items = comps.queryItems ?? []
+            var items = components.queryItems ?? []
             for key in query.keys.sorted() {
                 items.append(URLQueryItem(name: key, value: query[key]))
             }
-            comps.queryItems = items
-            components = comps.url ?? components
+            components.queryItems = items
         }
-        return components
+        return components.url
     }
 
     static func formEncode(_ fields: [String: String]) -> Data {
