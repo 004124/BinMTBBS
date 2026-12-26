@@ -168,10 +168,10 @@ final class HTMLNode {
         return result
     }
 
-    func first(_ predicate: (HTMLNode) -> Bool) -> HTMLNode? {
+    func first(where predicate: (HTMLNode) -> Bool) -> HTMLNode? {
         for node in childNodes {
             if predicate(node) { return node }
-            if let found = node.first(predicate) { return found }
+            if let found = node.first(where: predicate) { return found }
         }
         return nil
     }
