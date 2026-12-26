@@ -144,7 +144,7 @@ struct ProfileView: View {
                                 Text(user.groupTitle).font(.system(size: 11, weight: .medium)).foregroundStyle(Color.white.opacity(0.88)).lineLimit(1)
                             }
                         }
-                        Text("UID \(user.uid)").font(.system(size: 11, weight: .medium)).foregroundStyle(Color.white.opacity(0.72))
+                        Text("UID " + String(user.uid)).font(.system(size: 11, weight: .medium)).foregroundStyle(Color.white.opacity(0.72))
                     }
                     Spacer(minLength: 0)
                 }
@@ -1010,7 +1010,7 @@ struct UserProfileView: View {
                                 Image(systemName: profile.gender == "女" ? "female" : "male").font(.system(size: 11, weight: .bold)).foregroundStyle(Color.white.opacity(0.85))
                             }
                         }
-                        Text("UID \(profile.uid)").font(.system(size: 11, weight: .medium)).foregroundStyle(Color.white.opacity(0.72))
+                        Text("UID " + String(profile.uid)).font(.system(size: 11, weight: .medium)).foregroundStyle(Color.white.opacity(0.72))
                     }
                     Spacer(minLength: 0)
                 }
