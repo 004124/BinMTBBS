@@ -1,0 +1,51 @@
+name: simulator-smoke
+
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - 'BinMTBBS/**'
+      - 'BinMTBBS.xcodeproj/**'
+      - '.github/workflows/simulator-smoke.yml'
+
+jobs:
+  simulator:
+    runs-on: macos-15
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Build for iOS Simulator
+        run: |
+          xcodebuild \
+            -project BinMTBBS.xcodeproj \
+            -target BinMTBBS \
+            -configuration Debug \
+            -sdk iphonesimulator \
+            SYMROOT="$PWD/build-sim" \
+            CODE_SIGNING_ALLOWED=NO \
+            CODE_SIGNING_REQUIRED=NO \
+            CODE_SIGN_IDENTITY="" \
+            ONLY_ACTIVE_ARCH=YES \
+            build
+
+      - name: Boot simulator, install, launch and screenshot
+        run: |
+          set -e
+          xcrun simctl list devices available
+          DEVICE=$(xcrun simctl list devices available | grep -E 'iPhone 16 \(|iPhone 16 Pro \(|iPhone 15 \(' | head -1 | sed -E 's/.*\(([0-9A-F-]+)\).*/\1/')
+          if [ -z "$DEVICE" ]; then DEVICE=$(xcrun simctl list devices available | grep -E 'iPhone' | head -1 | sed -E 's/.*\(([0-9A-F-]+)\).*/\1/'); fi
+          echo "Using simulator $DEVICE"
+          xcrun simctl boot "$DEVICE" || true
+          xcrun simctl bootstatus "$DEVICE" -b
+          xcrun simctl install "$DEVICE" "$PWD/build-sim/Debug-iphonesimulator/BinMTBBS.app"
+          xcrun simctl launch "$DEVICE" cc.binmt.bbs || true
+          sleep 18
+          xcrun simctl io "$DEVICE" screenshot home.png
+          xcrun simctl spawn "$DEVICE" log show --last 2m --predicate 'process == "BinMTBBS"' --style compact | tail -120 || true
+
+      - name: Upload screenshot
+        uses: actions/upload-artifact@v4
+        with:
+          name: simulator-screenshot
+          path: home.png
+          if-no-files-found: error
