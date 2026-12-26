@@ -1,37 +1,26 @@
 import Foundation
 
-func title(_ text: String) -> String { regexGroups("<title>([^<]*)</title>", in: text)?.first ?? "none" }
-func titleHex(_ data: Data) -> String {
-    guard let range = data.range(of: Data("<title>".utf8)) else { return "not found" }
-    let slice = data[range.upperBound..<min(data.endIndex, range.upperBound + 36)]
-    return slice.map { String(format: "%02x", $0) }.joined(separator: " ")
-}
-
 let semaphore = DispatchSemaphore(value: 0)
 Task {
     let http = HTTPClient()
-    let variants: [(String, String, [String: String]?)] = [
-        ("sorted", "forum.php", ["mod": "guide", "view": "hot", "mobile": "2"]),
-        ("canonical", "forum.php?mod=guide&view=hot&mobile=2", nil),
-        ("mobileFirst", "forum.php?mobile=2&mod=guide&view=hot", nil),
-        ("forumNoMobile", "forum.php?mod=guide&view=hot", nil),
-        ("mobileOnly", "forum.php?mobile=2", nil)
-    ]
-    for (label, path, query) in variants {
-        do {
-            let raw = try await http.get(path, query: query)
-            print("VAR \(label) status", raw.status, "url", raw.url.absoluteString, "mime", raw.mimeType)
-            print("VAR \(label) title:", title(raw.text))
-            print("VAR \(label) hex:", titleHex(raw.data))
-            if let latin = String(data: raw.data, encoding: .isoLatin1), let bytes = latin.data(using: .isoLatin1), let fixed = String(data: bytes, encoding: .utf8) {
-                print("VAR \(label) repaired:", title(fixed))
-            }
-        } catch { print("VAR \(label) ERROR", error.localizedDescription) }
-    }
     do {
-        let feed = try await DiscuzAPI.shared.fetchHotFeed(page: 1)
-        print("FEED:", feed.threads.first?.title ?? "", "|", feed.threads.first?.forumName ?? "")
-    } catch { print("FEED ERROR", error.localizedDescription) }
+        let raw = try await http.get("misc.php", query: ["mod": "ranklist", "type": "member", "view": "credit", "mobile": "2"])
+        print("RANK raw", raw.status, raw.url.absoluteString, raw.mimeType, "len", raw.text.count)
+        print("RANK has box", raw.text.contains("comiis_ranklist_box"), "has profile", raw.text.contains("do=profile"), "has logins", raw.text.contains("loginform"))
+        let root = HTMLParser.parse(raw.text)
+        print("RANK title", root.find("title")?.text ?? "none")
+        print("RANK text prefix", root.first(where: { $0.hasClass("comiis_bodybox") })?.text.prefix(240) ?? "no body")
+        let anchors = root.findAll("a").filter { $0.attr("href").contains("uid=") }
+        print("RANK anchors", anchors.count, anchors.prefix(3).map { $0.attr("href") + " :: " + $0.text.prefix(30) })
+        let parsed = try await DiscuzAPI.shared.fetchRankings(.credit)
+        print("RANK parsed", parsed.count, parsed.prefix(2).map { "\($0.rank) \($0.name) \($0.valueText)" })
+        let tags = try await DiscuzAPI.shared.fetchTags()
+        print("TAGS parsed", tags.count, tags.prefix(2).map { $0.name })
+        let profile = try await DiscuzAPI.shared.fetchUserProfile(uid: 145345)
+        print("PROFILE", profile.username, profile.level, profile.credits, profile.gender, "threads?")
+        let threads = try await DiscuzAPI.shared.fetchUserThreads(uid: 145345)
+        print("USER THREADS", threads.threads.count)
+    } catch { print("PROBE ERROR", error.localizedDescription) }
     semaphore.signal()
 }
 semaphore.wait()
