@@ -176,7 +176,7 @@ final class HomeViewModel: ObservableObject {
                 cache[target] = (threads, page, totalPages)
             }
         } catch {
-            error = error.localizedDescription
+            self.error = error.localizedDescription
         }
         isLoadingMore = false
     }

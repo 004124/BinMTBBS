@@ -71,18 +71,17 @@ final class ThreadViewModel: ObservableObject {
         guard !hasLoaded else { return }
         hasLoaded = true
         await loadFirstPage(showLoading: true)
-        if let pid = initialPid, let detail = detail, !detail.posts.contains(where: { $0.pid == pid }) {
+        if let pid = initialPid, let loadedDetail = detail, !loadedDetail.posts.contains(where: { $0.pid == pid }) {
             if let target = try? await api.fetchThreadAtPost(tid: tid, pid: pid) {
-                if var d = detail {
-                    let op = d.posts.first(where: { $0.isFirst })
-                    var merged = target.posts
-                    if let op = op, !merged.contains(where: { $0.pid == op.pid }) { merged.insert(op, at: 0) }
-                    d.posts = merged
-                    d.page = target.page
-                    d.totalPages = max(target.totalPages, d.totalPages)
-                    d.replyCount = max(target.replyCount, d.replyCount)
-                    self.detail = d
-                }
+                var d = loadedDetail
+                let op = d.posts.first(where: { $0.isFirst })
+                var merged = target.posts
+                if let op = op, !merged.contains(where: { $0.pid == op.pid }) { merged.insert(op, at: 0) }
+                d.posts = merged
+                d.page = target.page
+                d.totalPages = max(target.totalPages, d.totalPages)
+                d.replyCount = max(target.replyCount, d.replyCount)
+                self.detail = d
             }
         }
         if let pid = initialPid { scrollTargetPid = pid }

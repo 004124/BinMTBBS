@@ -53,7 +53,7 @@ final class SearchViewModel: ObservableObject {
         } catch {
             if let apiError = error as? APIError, case .notLoggedIn = apiError {
                 needsLogin = true
-                error = "搜索需要登录论坛账号"
+                self.error = "搜索需要登录论坛账号"
             } else {
                 self.error = error.localizedDescription
             }
