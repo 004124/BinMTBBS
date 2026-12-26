@@ -28,24 +28,44 @@ jobs:
             ONLY_ACTIVE_ARCH=YES \
             build
 
-      - name: Boot simulator, install, launch and screenshot
+      - name: Boot simulator, install app
         run: |
           set -e
-          xcrun simctl list devices available
           DEVICE=$(xcrun simctl list devices available | grep -E 'iPhone 16 \(|iPhone 16 Pro \(|iPhone 15 \(' | head -1 | sed -E 's/.*\(([0-9A-F-]+)\).*/\1/')
           if [ -z "$DEVICE" ]; then DEVICE=$(xcrun simctl list devices available | grep -E 'iPhone' | head -1 | sed -E 's/.*\(([0-9A-F-]+)\).*/\1/'); fi
           echo "Using simulator $DEVICE"
+          echo "SIM_DEVICE=$DEVICE" >> "$GITHUB_ENV"
           xcrun simctl boot "$DEVICE" || true
           xcrun simctl bootstatus "$DEVICE" -b
           xcrun simctl install "$DEVICE" "$PWD/build-sim/Debug-iphonesimulator/BinMTBBS.app"
-          xcrun simctl launch "$DEVICE" cc.binmt.bbs || true
-          sleep 18
-          xcrun simctl io "$DEVICE" screenshot home.png
-          xcrun simctl spawn "$DEVICE" log show --last 2m --predicate 'process == "BinMTBBS"' --style compact | tail -120 || true
 
-      - name: Upload screenshot
+      - name: Capture app screens
+        run: |
+          set -e
+          mkdir -p screens
+          capture() {
+            name="$1"; shift
+            xcrun simctl terminate "$SIM_DEVICE" cc.binmt.bbs >/dev/null 2>&1 || true
+            xcrun simctl launch "$SIM_DEVICE" cc.binmt.bbs "$@" >/dev/null
+            sleep 12
+            xcrun simctl io "$SIM_DEVICE" screenshot "screens/$name.png"
+            echo "captured $name"
+          }
+          capture 01-home
+          capture 02-login -smokeRoute login
+          capture 03-forums -smokeRoute forums
+          capture 04-thread -smokeRoute thread 178699
+          capture 05-forum -smokeRoute forum
+          capture 06-search -smokeRoute search
+          capture 07-rankings -smokeRoute rankings
+          capture 08-profile -smokeRoute profile
+          capture 09-signin -smokeRoute signIn
+          capture 10-messages -smokeRoute messages
+          xcrun simctl spawn "$SIM_DEVICE" log show --last 4m --predicate 'process == "BinMTBBS"' --style compact | tail -160 || true
+
+      - name: Upload screenshots
         uses: actions/upload-artifact@v4
         with:
-          name: simulator-screenshot
-          path: home.png
+          name: simulator-screenshots
+          path: screens/*.png
           if-no-files-found: error

@@ -172,4 +172,40 @@ final class AppState: ObservableObject {
         }
         UIApplication.shared.open(url)
     }
+
+    /// 仅 DEBUG 构建使用：由 CI 启动参数 `-smokeRoute <name>` 直接打开某个页面并截图验证。
+    func applyDebugLaunchRoute() {
+        #if DEBUG
+        let arguments = ProcessInfo.processInfo.arguments
+        guard let index = arguments.firstIndex(of: "-smokeRoute"), index + 1 < arguments.count else { return }
+        let route = arguments[index + 1]
+        switch route {
+        case "forums":
+            selectedTab = .forums
+        case "messages":
+            selectedTab = .messages
+        case "profile":
+            selectedTab = .profile
+        case "login":
+            openLogin(reason: "登录后即可发帖、回复、签到和接收私信")
+        case "thread":
+            let tid = index + 2 < arguments.count ? (Int(arguments[index + 2]) ?? 178699) : 178699
+            webRoute = .thread(tid: tid, pid: nil)
+        case "forum":
+            webRoute = .forum(fid: 2, name: "版本发布")
+        case "search":
+            webRoute = .search
+        case "signIn":
+            webRoute = .signIn
+        case "rankings":
+            webRoute = .rankings
+        case "tags":
+            webRoute = .tags
+        case "about":
+            webRoute = .about
+        default:
+            break
+        }
+        #endif
+    }
 }

@@ -69,7 +69,10 @@ struct RootView: View {
             app.handleURL(url)
             return .handled
         })
-        .task { await app.bootstrap() }
+        .task {
+            await app.bootstrap()
+            app.applyDebugLaunchRoute()
+        }
         .onChange(of: app.selectedTab) { tab in
             if tab == .messages {
                 Task { await app.refreshBadges() }
