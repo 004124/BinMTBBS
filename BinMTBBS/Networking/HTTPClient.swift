@@ -199,7 +199,11 @@ final class HTTPClient {
         do {
             let (data, response) = try await session.data(for: request)
             guard let http = response as? HTTPURLResponse else { throw APIError.network("服务器返回了无法识别的响应") }
-            let text = String(data: data, encoding: .utf8) ?? String(data: data, encoding: .isoLatin1) ?? ""
+            // 站点个别页面混有非法 UTF-8 字节（例如老头像/附件路径），
+            // String(data:encoding:.utf8) 会整体失败并被迫回退成 Latin-1，
+            // 导致整页中文变成乱码。这里使用容错解码：非法字节替换为 U+FFFD，
+            // 其余合法 UTF-8 中文保持不变。
+            let text = String(decoding: data, as: UTF8.self)
             return HTTPResult(
                 status: http.statusCode,
                 url: http.url ?? url,
