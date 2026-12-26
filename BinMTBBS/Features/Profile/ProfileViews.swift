@@ -68,6 +68,7 @@ struct ProfileView: View {
                     guestCard
                     guestLinks
                 }
+                linksSection
                 settingsCard
                 footer
             }
@@ -316,6 +317,49 @@ struct ProfileView: View {
         .padding(.horizontal, 13)
         .background(Color.mtCard, in: RoundedRectangle(cornerRadius: 18, style: .continuous))
         .overlay(RoundedRectangle(cornerRadius: 18, style: .continuous).stroke(Color.mtSeparator.opacity(0.6), lineWidth: 0.5))
+    }
+
+    private var linksSection: some View {
+        VStack(alignment: .leading, spacing: 8) {
+            SectionTitle(title: "开源与开发者", systemImage: "link")
+            VStack(spacing: 0) {
+                Link(destination: AppLinks.repositoryURL) {
+                    settingRow(icon: "chevron.left.forwardslash.chevron.right", title: "开源地址", tint: .mtText) {
+                        HStack(spacing: 4) {
+                            Text(AppLinks.repositoryDisplay)
+                                .font(.system(size: 12, weight: .medium))
+                                .foregroundStyle(Color.mtSecondary)
+                                .lineLimit(1)
+                                .minimumScaleFactor(0.72)
+                            Image(systemName: "arrow.up.right")
+                                .font(.system(size: 10.5, weight: .bold))
+                                .foregroundStyle(Color.mtTertiary)
+                        }
+                    }
+                }
+                .buttonStyle(.plain)
+
+                DividerLine()
+
+                NavigationLink(value: Route.user(uid: AppLinks.developerUID)) {
+                    settingRow(icon: "person.crop.circle.fill", title: "开发者主页", tint: .mtAccent) {
+                        HStack(spacing: 4) {
+                            Text(AppLinks.developerProfileDisplay)
+                                .font(.system(size: 12, weight: .medium))
+                                .foregroundStyle(Color.mtSecondary)
+                                .lineLimit(1)
+                            Image(systemName: "chevron.right")
+                                .font(.system(size: 10.5, weight: .bold))
+                                .foregroundStyle(Color.mtTertiary)
+                        }
+                    }
+                }
+                .buttonStyle(.plain)
+            }
+            .padding(.horizontal, 13)
+            .background(Color.mtCard, in: RoundedRectangle(cornerRadius: 18, style: .continuous))
+            .overlay(RoundedRectangle(cornerRadius: 18, style: .continuous).stroke(Color.mtSeparator.opacity(0.6), lineWidth: 0.5))
+        }
     }
 
     private func settingRow<Trailing: View>(icon: String, title: String, tint: Color, @ViewBuilder trailing: () -> Trailing) -> some View {

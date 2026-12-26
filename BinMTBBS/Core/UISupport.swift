@@ -1,6 +1,18 @@
 import SwiftUI
 import UIKit
 
+// MARK: - App links
+
+enum AppLinks {
+    /// 本项目的开源仓库地址
+    static let repositoryURL = URL(string: "https://github.com/004124/BinMTBBS")!
+    static let repositoryDisplay = "github.com/004124/BinMTBBS"
+    /// 开发者（作者）的 MT论坛主页
+    static let developerUID = 124423
+    static let developerProfileURL = URL(string: "https://bbs.binmt.cc/home.php?mod=space&uid=124423&do=profile")!
+    static let developerProfileDisplay = "UID 124423"
+}
+
 // MARK: - Colors
 
 extension Color {
@@ -611,5 +623,239 @@ struct PressableCardButtonStyle: ButtonStyle {
 struct DividerLine: View {
     var body: some View {
         Rectangle().fill(Color.mtSeparator).frame(height: 0.6)
+    }
+}
+
+// MARK: - Liquid Glass Dock
+
+/// 底部悬浮液态玻璃 Dock：材质模糊 + 液态流动光斑 + 镜面高光描边 + 选中透镜。
+struct LiquidGlassDock: View {
+    @Binding var selection: AppTab
+    var unread: Int = 0
+    @Namespace private var selectionNamespace
+    @Environment(\.colorScheme) private var colorScheme
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+
+    private struct Item {
+        let tab: AppTab
+        let title: String
+        let icon: String
+    }
+
+    private let items: [Item] = [
+        Item(tab: .home, title: "首页", icon: "house.fill"),
+        Item(tab: .forums, title: "版块", icon: "square.grid.2x2.fill"),
+        Item(tab: .messages, title: "消息", icon: "bubble.left.and.bubble.right.fill"),
+        Item(tab: .profile, title: "我的", icon: "person.crop.circle.fill")
+    ]
+
+    private var isDark: Bool { colorScheme == .dark }
+
+    var body: some View {
+        ZStack {
+            // 玻璃基材
+            Capsule(style: .continuous)
+                .fill(.ultraThinMaterial)
+
+            // 玻璃体内的冷暖渐变染色
+            Capsule(style: .continuous)
+                .fill(
+                    LinearGradient(
+                        colors: isDark
+                            ? [Color.white.opacity(0.10), Color(hex: "#5B8CFF").opacity(0.12), Color(hex: "#8B6CFF").opacity(0.10)]
+                            : [Color.white.opacity(0.48), Color(hex: "#DDEBFF").opacity(0.28), Color(hex: "#EDE7FF").opacity(0.24)],
+                        startPoint: .topLeading,
+                        endPoint: .bottomTrailing
+                    )
+                )
+
+            // 液态流动光斑
+            LiquidGlassBlobs(reduceMotion: reduceMotion, isDark: isDark)
+
+            // 顶部镜面高光
+            Ellipse()
+                .fill(
+                    LinearGradient(
+                        colors: [Color.white.opacity(isDark ? 0.26 : 0.72), Color.white.opacity(0.0)],
+                        startPoint: .top,
+                        endPoint: .bottom
+                    )
+                )
+                .frame(height: 24)
+                .blur(radius: 5)
+                .padding(.horizontal, 30)
+                .frame(maxHeight: .infinity, alignment: .top)
+                .offset(y: 1)
+                .allowsHitTesting(false)
+
+            // 四个入口
+            HStack(spacing: 2) {
+                ForEach(items, id: \.tab) { item in
+                    dockButton(item)
+                }
+            }
+            .padding(.horizontal, 5)
+            .padding(.vertical, 5)
+        }
+        .frame(height: 64)
+        .clipShape(Capsule(style: .continuous))
+        .overlay {
+            // 外圈镜面描边：左上亮、右下淡，形成玻璃边缘折射
+            Capsule(style: .continuous)
+                .strokeBorder(
+                    LinearGradient(
+                        colors: isDark
+                            ? [Color.white.opacity(0.48), Color.white.opacity(0.10), Color.white.opacity(0.22)]
+                            : [Color.white.opacity(0.95), Color.white.opacity(0.28), Color.white.opacity(0.62)],
+                        startPoint: .topLeading,
+                        endPoint: .bottomTrailing
+                    ),
+                    lineWidth: 1.1
+                )
+        }
+        .overlay {
+            Capsule(style: .continuous)
+                .strokeBorder(Color.black.opacity(isDark ? 0.22 : 0.05), lineWidth: 0.6)
+                .padding(0.6)
+        }
+        .shadow(color: Color.black.opacity(isDark ? 0.46 : 0.16), radius: 22, x: 0, y: 12)
+        .shadow(color: Color.mtAccent.opacity(isDark ? 0.16 : 0.12), radius: 12, x: 0, y: 4)
+    }
+
+    @ViewBuilder
+    private func dockButton(_ item: Item) -> some View {
+        let selected = selection == item.tab
+        Button {
+            guard selection != item.tab else { return }
+            Haptics.selection()
+            if reduceMotion {
+                selection = item.tab
+            } else {
+                withAnimation(.spring(response: 0.42, dampingFraction: 0.76)) {
+                    selection = item.tab
+                }
+            }
+        } label: {
+            ZStack {
+                if selected {
+                    // 选中态的玻璃透镜
+                    Capsule(style: .continuous)
+                        .fill(
+                            LinearGradient(
+                                colors: isDark
+                                    ? [Color.white.opacity(0.18), Color(hex: "#6EA8FF").opacity(0.26)]
+                                    : [Color.white.opacity(0.82), Color(hex: "#D6E7FF").opacity(0.58)],
+                                startPoint: .topLeading,
+                                endPoint: .bottomTrailing
+                            )
+                        )
+                        .overlay {
+                            Capsule(style: .continuous)
+                                .strokeBorder(
+                                    LinearGradient(
+                                        colors: isDark
+                                            ? [Color.white.opacity(0.62), Color.white.opacity(0.10)]
+                                            : [Color.white, Color.white.opacity(0.35)],
+                                        startPoint: .topLeading,
+                                        endPoint: .bottomTrailing
+                                    ),
+                                    lineWidth: 0.9
+                                )
+                        }
+                        .shadow(color: Color.mtAccent.opacity(isDark ? 0.34 : 0.22), radius: 8, x: 0, y: 4)
+                        .shadow(color: Color.white.opacity(isDark ? 0.06 : 0.65), radius: 2, x: 0, y: -1)
+                        .matchedGeometryEffect(id: "liquid-glass-selection", in: selectionNamespace)
+                }
+
+                VStack(spacing: 2.5) {
+                    ZStack(alignment: .topTrailing) {
+                        Image(systemName: item.icon)
+                            .symbolRenderingMode(.hierarchical)
+                            .font(.system(size: 19, weight: .semibold))
+                            .foregroundStyle(selected ? Color.mtAccent : Color.mtSecondary)
+                            .scaleEffect(selected ? 1.06 : 1)
+                            .frame(width: 28, height: 23)
+                        if item.tab == .messages && unread > 0 {
+                            Text(unread > 99 ? "99+" : "\(unread)")
+                                .font(.system(size: 9.5, weight: .bold, design: .rounded))
+                                .foregroundStyle(.white)
+                                .padding(.horizontal, 4.5)
+                                .frame(minWidth: 16, minHeight: 16)
+                                .background(Color.mtRed, in: Capsule())
+                                .overlay(Capsule().stroke(Color.white.opacity(0.7), lineWidth: 0.8))
+                                .offset(x: 12, y: -7)
+                        }
+                    }
+                    Text(item.title)
+                        .font(.system(size: 10.5, weight: selected ? .bold : .medium))
+                        .foregroundStyle(selected ? Color.mtAccent : Color.mtSecondary)
+                        .lineLimit(1)
+                }
+                .frame(maxWidth: .infinity)
+                .frame(height: 54)
+                .contentShape(Capsule(style: .continuous))
+            }
+        }
+        .buttonStyle(DockPressButtonStyle())
+        .accessibilityLabel(item.title)
+        .accessibilityAddTraits(selected ? .isSelected : [])
+    }
+}
+
+private struct DockPressButtonStyle: ButtonStyle {
+    func makeBody(configuration: Configuration) -> some View {
+        configuration.label
+            .scaleEffect(configuration.isPressed ? 0.92 : 1)
+            .opacity(configuration.isPressed ? 0.86 : 1)
+            .animation(.spring(response: 0.28, dampingFraction: 0.7), value: configuration.isPressed)
+    }
+}
+
+private struct LiquidGlassBlobs: View {
+    let reduceMotion: Bool
+    let isDark: Bool
+
+    var body: some View {
+        TimelineView(.animation(minimumInterval: 1.0 / 30.0, paused: reduceMotion)) { timeline in
+            let t = reduceMotion ? 0 : timeline.date.timeIntervalSinceReferenceDate
+            GeometryReader { geo in
+                ZStack {
+                    blob(color: Color(hex: "#4AA8FF"), size: 118, x: geo.size.width * (0.22 + 0.18 * CGFloat(cos(t * 0.55))), y: geo.size.height * 0.42 + CGFloat(sin(t * 0.8)) * 10, radius: 26)
+                    blob(color: Color(hex: "#8B6CFF"), size: 128, x: geo.size.width * (0.55 + 0.22 * CGFloat(sin(t * 0.47))), y: geo.size.height * 0.55 + CGFloat(cos(t * 0.67)) * 10, radius: 30)
+                    blob(color: Color(hex: "#57E0E8"), size: 92, x: geo.size.width * (0.84 + 0.13 * CGFloat(cos(t * 0.63 + 1.2))), y: geo.size.height * 0.38 + CGFloat(sin(t * 0.73)) * 8, radius: 24)
+                }
+                .frame(width: geo.size.width, height: geo.size.height)
+            }
+        }
+        .allowsHitTesting(false)
+        .opacity(isDark ? 0.75 : 1.0)
+    }
+
+    private func blob(color: Color, size: CGFloat, x: CGFloat, y: CGFloat, radius: CGFloat) -> some View {
+        Circle()
+            .fill(color.opacity(isDark ? 0.30 : 0.24))
+            .frame(width: size, height: size)
+            .blur(radius: radius)
+            .position(x: x, y: y)
+    }
+}
+
+/// 每个 Tab 根页面包一层：内容底部自动留出 Dock 高度，Dock 悬浮在安全区上方。
+struct DockHost<Content: View>: View {
+    @EnvironmentObject private var app: AppState
+    private let content: Content
+
+    init(@ViewBuilder content: () -> Content) {
+        self.content = content()
+    }
+
+    var body: some View {
+        content
+            .safeAreaInset(edge: .bottom, spacing: 0) {
+                LiquidGlassDock(selection: $app.selectedTab, unread: app.unreadMessages)
+                    .padding(.horizontal, 22)
+                    .padding(.top, 5)
+                    .padding(.bottom, 3)
+            }
     }
 }
