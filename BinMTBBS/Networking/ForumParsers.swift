@@ -763,10 +763,11 @@ enum ProfileParser {
         var onlineHours = ""
         var regTime = ""
         var lastVisit = ""
-        if let detailBox = root.first(where: { $0.hasClass("comiis_space_profile") && $0.first(where: { $0.hasClass("profile_rs") }) != nil }) {
+        for detailBox in root.all({ $0.hasClass("comiis_space_profile") }) {
             for li in detailBox.findAll("li") {
                 let label = (li.find("span")?.text ?? "").replacingOccurrences(of: "[:：\\s]", with: "", options: .regularExpression)
-                let value = li.first(where: { $0.hasClass("profile_rs") })?.text ?? li.text.replacingOccurrences(of: li.find("span")?.text ?? "", with: "")
+                guard let valueNode = li.first(where: { $0.hasClass("profile_rs") }) else { continue }
+                let value = valueNode.text
                 switch label {
                 case "性别": gender = normalizedSpace(value)
                 case "在线时间": onlineHours = normalizedSpace(value)
