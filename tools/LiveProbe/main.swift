@@ -1,23 +1,31 @@
 import Foundation
 
+func hexPreview(_ data: Data, around needle: String) -> String {
+    guard let text = String(data: data, encoding: .isoLatin1), let range = text.range(of: needle) else { return "needle not found" }
+    let start = text.index(range.lowerBound, offsetBy: -24, limitedBy: text.startIndex) ?? text.startIndex
+    let end = text.index(range.upperBound, offsetBy: 48, limitedBy: text.endIndex) ?? text.endIndex
+    let slice = String(text[start..<end])
+    return slice.unicodeScalars.map { String(format: "%02x", $0.value) }.joined(separator: " ")
+}
+
 let semaphore = DispatchSemaphore(value: 0)
 Task {
     do {
+        let http = HTTPClient()
+        let raw = try await http.get("forum.php", query: ["mod": "guide", "view": "hot", "mobile": "2"])
+        print("RAW status", raw.status, "url", raw.url.absoluteString, "mime", raw.mimeType)
+        print("RAW headers", raw.headers)
+        print("RAW text prefix:", raw.text.prefix(200).replacingOccurrences(of: "\n", with: " "))
+        print("RAW data hex around mobile:", hexPreview(raw.data, around: "mobile"))
+        print("RAW utf8 title:", regexGroups("<title>([^<]*)</title>", in: raw.text)?.first ?? "none")
+        if let latin = String(data: raw.data, encoding: .isoLatin1), let bytes = latin.data(using: .isoLatin1), let fixed = String(data: bytes, encoding: .utf8) {
+            print("RAW latin1->utf8 title:", regexGroups("<title>([^<]*)</title>", in: fixed)?.first ?? "none")
+        }
         let portal = try await DiscuzAPI.shared.fetchHomePortal()
         print("PORTAL forums:", portal.hotForums.prefix(4).map { $0.name })
-        print("PORTAL top:", portal.topThreads.prefix(2).map { $0.title })
         let feed = try await DiscuzAPI.shared.fetchHotFeed(page: 1)
-        print("FEED count:", feed.threads.count)
-        for item in feed.threads.prefix(3) {
-            print("FEED item:", item.tid, item.title, "|", item.authorName, "|", item.forumName, "|", item.excerpt.prefix(30))
-        }
-        let forum = try await DiscuzAPI.shared.fetchForumThreads(fid: 2, page: 1, sort: .all)
-        print("FORUM:", forum.forum?.name ?? "nil", "threads", forum.threads.count, "pinned", forum.pinned.count)
-        let thread = try await DiscuzAPI.shared.fetchThread(tid: 178699, page: 1)
-        print("THREAD:", thread.title, "|", thread.forumName, "|", thread.author.name, "posts", thread.posts.count)
-        if let first = thread.posts.first {
-            print("FIRST BLOCKS:", first.blocks.count, "TEXT:", first.blocks.prefix(2).map { "\($0)" }.joined(separator: " || ").prefix(260))
-        }
+        print("FEED count:", feed.threads.count, "first:", feed.threads.first?.title ?? "")
+        if let firstRaw = feed.threads.first { print("FEED first forum:", firstRaw.forumName, "author:", firstRaw.authorName) }
     } catch {
         print("LIVE ERROR:", error.localizedDescription)
     }
