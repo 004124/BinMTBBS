@@ -8,6 +8,13 @@
 - Bundle ID：`cc.binmt.bbs`
 - 产物：`BinMTBBS-unsigned.ipa`（未签名，可用 TrollStore / 自签 / Xcode 重签安装）
 
+## 下载最新版
+
+- **未签名 IPA**：[Releases · v1.0.0 · BinMTBBS-unsigned.ipa](https://github.com/004124/BinMTBBS/releases/download/v1.0.0/BinMTBBS-unsigned.ipa)（需自签后安装）
+- **校验文件**：[BinMTBBS-unsigned.ipa.sha256](https://github.com/004124/BinMTBBS/releases/download/v1.0.0/BinMTBBS-unsigned.ipa.sha256)
+- **源码**：`git clone https://github.com/004124/BinMTBBS.git` 或下载 Releases 页面的 Source code
+- 当前版本：`v1.0.0`（含液态玻璃 Dock、开源地址与开发者主页入口）
+
 ## 界面预览
 
 `Screenshots/` 目录保存了模拟器实机运行截图（CI 每次会抓 17 张，这里精选 10 张）：
