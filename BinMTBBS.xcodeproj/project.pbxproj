@@ -63,7 +63,7 @@
 /* End PBXFileReference section */
 
 /* Begin PBXFrameworksBuildPhase section */
-		00000000000000000000003A /* Frameworks */ = {
+		000000000000000000000038 /* Frameworks */ = {
 			isa = PBXFrameworksBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
@@ -76,12 +76,12 @@
 		000000000000000000000035 = {
 			isa = PBXGroup;
 			children = (
-				000000000000000000000036 /* BinMTBBS */,
-				000000000000000000000037 /* Products */,
+				000000000000000000000040 /* BinMTBBS */,
+				000000000000000000000036 /* Products */,
 			);
 			sourceTree = "<group>";
 		};
-		000000000000000000000037 /* Products */ = {
+		000000000000000000000036 /* Products */ = {
 			isa = PBXGroup;
 			children = (
 				000000000000000000000032 /* BinMTBBS.app */,
@@ -89,20 +89,20 @@
 			name = Products;
 			sourceTree = "<group>";
 		};
-		000000000000000000000042 /* BinMTBBS */ = {
+		000000000000000000000040 /* BinMTBBS */ = {
 			isa = PBXGroup;
 			children = (
-				000000000000000000000043 /* BinMTBBS */,
-				000000000000000000000044 /* BinMTBBS */,
-				000000000000000000000046 /* BinMTBBS */,
-				00000000000000000000004E /* BinMTBBS */,
-				00000000000000000000004F /* BinMTBBS */,
-				000000000000000000000050 /* BinMTBBS */,
+				000000000000000000000041 /* App */,
+				000000000000000000000042 /* Core */,
+				000000000000000000000044 /* Features */,
+				00000000000000000000004C /* Models */,
+				00000000000000000000004D /* Networking */,
+				00000000000000000000004E /* Resources */,
 			);
 			path = BinMTBBS;
 			sourceTree = "<group>";
 		};
-		000000000000000000000043 /* App */ = {
+		000000000000000000000041 /* App */ = {
 			isa = PBXGroup;
 			children = (
 				000000000000000000000001 /* AppState.swift */,
@@ -113,7 +113,7 @@
 			path = App;
 			sourceTree = "<group>";
 		};
-		000000000000000000000044 /* Core */ = {
+		000000000000000000000042 /* Core */ = {
 			isa = PBXGroup;
 			children = (
 				000000000000000000000009 /* UISupport.swift */,
@@ -121,7 +121,7 @@
 			path = Core;
 			sourceTree = "<group>";
 		};
-		000000000000000000000045 /* Auth */ = {
+		000000000000000000000043 /* Auth */ = {
 			isa = PBXGroup;
 			children = (
 				00000000000000000000000B /* LoginView.swift */,
@@ -129,22 +129,22 @@
 			path = Auth;
 			sourceTree = "<group>";
 		};
-		000000000000000000000046 /* Features */ = {
+		000000000000000000000044 /* Features */ = {
 			isa = PBXGroup;
 			children = (
-				000000000000000000000045 /* Features */,
-				000000000000000000000047 /* Features */,
-				000000000000000000000048 /* Features */,
-				000000000000000000000049 /* Features */,
-				00000000000000000000004A /* Features */,
-				00000000000000000000004B /* Features */,
-				00000000000000000000004C /* Features */,
-				00000000000000000000004D /* Features */,
+				000000000000000000000043 /* Auth */,
+				000000000000000000000045 /* Compose */,
+				000000000000000000000046 /* Forums */,
+				000000000000000000000047 /* Home */,
+				000000000000000000000048 /* Messages */,
+				000000000000000000000049 /* Profile */,
+				00000000000000000000004A /* Search */,
+				00000000000000000000004B /* Thread */,
 			);
 			path = Features;
 			sourceTree = "<group>";
 		};
-		000000000000000000000047 /* Compose */ = {
+		000000000000000000000045 /* Compose */ = {
 			isa = PBXGroup;
 			children = (
 				00000000000000000000000D /* ComposeView.swift */,
@@ -152,7 +152,7 @@
 			path = Compose;
 			sourceTree = "<group>";
 		};
-		000000000000000000000048 /* Forums */ = {
+		000000000000000000000046 /* Forums */ = {
 			isa = PBXGroup;
 			children = (
 				00000000000000000000000F /* ForumsView.swift */,
@@ -160,7 +160,7 @@
 			path = Forums;
 			sourceTree = "<group>";
 		};
-		000000000000000000000049 /* Home */ = {
+		000000000000000000000047 /* Home */ = {
 			isa = PBXGroup;
 			children = (
 				000000000000000000000011 /* HomeView.swift */,
@@ -168,7 +168,7 @@
 			path = Home;
 			sourceTree = "<group>";
 		};
-		00000000000000000000004A /* Messages */ = {
+		000000000000000000000048 /* Messages */ = {
 			isa = PBXGroup;
 			children = (
 				000000000000000000000013 /* MessagesView.swift */,
@@ -176,7 +176,7 @@
 			path = Messages;
 			sourceTree = "<group>";
 		};
-		00000000000000000000004B /* Profile */ = {
+		000000000000000000000049 /* Profile */ = {
 			isa = PBXGroup;
 			children = (
 				000000000000000000000015 /* ProfileViews.swift */,
@@ -184,7 +184,7 @@
 			path = Profile;
 			sourceTree = "<group>";
 		};
-		00000000000000000000004C /* Search */ = {
+		00000000000000000000004A /* Search */ = {
 			isa = PBXGroup;
 			children = (
 				000000000000000000000017 /* SearchView.swift */,
@@ -192,7 +192,7 @@
 			path = Search;
 			sourceTree = "<group>";
 		};
-		00000000000000000000004D /* Thread */ = {
+		00000000000000000000004B /* Thread */ = {
 			isa = PBXGroup;
 			children = (
 				000000000000000000000019 /* PostContentView.swift */,
@@ -201,7 +201,7 @@
 			path = Thread;
 			sourceTree = "<group>";
 		};
-		00000000000000000000004E /* Models */ = {
+		00000000000000000000004C /* Models */ = {
 			isa = PBXGroup;
 			children = (
 				00000000000000000000001D /* Models.swift */,
@@ -209,7 +209,7 @@
 			path = Models;
 			sourceTree = "<group>";
 		};
-		00000000000000000000004F /* Networking */ = {
+		00000000000000000000004D /* Networking */ = {
 			isa = PBXGroup;
 			children = (
 				00000000000000000000001F /* ContentParser.swift */,
@@ -224,7 +224,7 @@
 			path = Networking;
 			sourceTree = "<group>";
 		};
-		000000000000000000000050 /* Resources */ = {
+		00000000000000000000004E /* Resources */ = {
 			isa = PBXGroup;
 			children = (
 				000000000000000000000031 /* Info.plist */,
@@ -238,11 +238,11 @@
 /* Begin PBXNativeTarget section */
 		000000000000000000000034 /* BinMTBBS */ = {
 			isa = PBXNativeTarget;
-			buildConfigurationList = 00000000000000000000003D /* Build configuration list for PBXNativeTarget "BinMTBBS" */;
+			buildConfigurationList = 00000000000000000000003B /* Build configuration list for PBXNativeTarget "BinMTBBS" */;
 			buildPhases = (
-				000000000000000000000039 /* Sources */,
-				00000000000000000000003A /* Frameworks */,
-				00000000000000000000003B /* Resources */,
+				000000000000000000000037 /* Sources */,
+				000000000000000000000038 /* Frameworks */,
+				000000000000000000000039 /* Resources */,
 			);
 			buildRules = (
 			);
@@ -268,7 +268,7 @@
 					};
 				};
 			};
-			buildConfigurationList = 00000000000000000000003C /* Build configuration list for PBXProject "BinMTBBS" */;
+			buildConfigurationList = 00000000000000000000003A /* Build configuration list for PBXProject "BinMTBBS" */;
 			compatibilityVersion = "Xcode 14.0";
 			developmentRegion = en;
 			hasScannedForEncodings = 0;
@@ -278,7 +278,7 @@
 				"zh-Hans",
 			);
 			mainGroup = 000000000000000000000035;
-			productRefGroup = 000000000000000000000037 /* Products */;
+			productRefGroup = 000000000000000000000036 /* Products */;
 			projectDirPath = "";
 			projectRoot = "";
 			targets = (
@@ -288,7 +288,7 @@
 /* End PBXProject section */
 
 /* Begin PBXResourcesBuildPhase section */
-		00000000000000000000003B /* Resources */ = {
+		000000000000000000000039 /* Resources */ = {
 			isa = PBXResourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
@@ -299,7 +299,7 @@
 /* End PBXResourcesBuildPhase section */
 
 /* Begin PBXSourcesBuildPhase section */
-		000000000000000000000039 /* Sources */ = {
+		000000000000000000000037 /* Sources */ = {
 			isa = PBXSourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
@@ -332,7 +332,7 @@
 /* End PBXSourcesBuildPhase section */
 
 /* Begin XCBuildConfiguration section */
-		00000000000000000000003E /* Debug */ = {
+		00000000000000000000003C /* Debug */ = {
 			isa = XCBuildConfiguration;
 			buildSettings = {
 				ALWAYS_SEARCH_USER_PATHS = NO;
@@ -361,7 +361,7 @@
 			};
 			name = Debug;
 		};
-		00000000000000000000003F /* Release */ = {
+		00000000000000000000003D /* Release */ = {
 			isa = XCBuildConfiguration;
 			buildSettings = {
 				ALWAYS_SEARCH_USER_PATHS = NO;
@@ -385,7 +385,7 @@
 			};
 			name = Release;
 		};
-		000000000000000000000040 /* Debug */ = {
+		00000000000000000000003E /* Debug */ = {
 			isa = XCBuildConfiguration;
 			buildSettings = {
 				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
@@ -411,7 +411,7 @@
 			};
 			name = Debug;
 		};
-		000000000000000000000041 /* Release */ = {
+		00000000000000000000003F /* Release */ = {
 			isa = XCBuildConfiguration;
 			buildSettings = {
 				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
@@ -440,20 +440,20 @@
 /* End XCBuildConfiguration section */
 
 /* Begin XCConfigurationList section */
-		00000000000000000000003C /* Build configuration list for PBXProject "BinMTBBS" */ = {
+		00000000000000000000003A /* Build configuration list for PBXProject "BinMTBBS" */ = {
 			isa = XCConfigurationList;
 			buildConfigurations = (
-				00000000000000000000003E /* Debug */,
-				00000000000000000000003F /* Release */,
+				00000000000000000000003C /* Debug */,
+				00000000000000000000003D /* Release */,
 			);
 			defaultConfigurationIsVisible = 0;
 			defaultConfigurationName = Release;
 		};
-		00000000000000000000003D /* Build configuration list for PBXNativeTarget "BinMTBBS" */ = {
+		00000000000000000000003B /* Build configuration list for PBXNativeTarget "BinMTBBS" */ = {
 			isa = XCConfigurationList;
 			buildConfigurations = (
-				000000000000000000000040 /* Debug */,
-				000000000000000000000041 /* Release */,
+				00000000000000000000003E /* Debug */,
+				00000000000000000000003F /* Release */,
 			);
 			defaultConfigurationIsVisible = 0;
 			defaultConfigurationName = Release;

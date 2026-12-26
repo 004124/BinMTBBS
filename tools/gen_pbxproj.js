@@ -39,7 +39,8 @@ const fileIds = new Map();
 for (const e of swiftEntries) fileIds.set(e.rel, { ref: nid(), build: nid() });
 const assetRef = nid(), assetBuild = nid(), plistRef = nid(), productRef = nid();
 const projectId = nid(), targetId = nid();
-const mainGroup = nid(), srcGroup = nid(), productsGroup = nid(), resourcesGroup = nid();
+const mainGroup = nid(), productsGroup = nid();
+let srcGroup = '';
 const phSources = nid(), phFrameworks = nid(), phResources = nid();
 const cfgListProject = nid(), cfgListTarget = nid();
 const cfgProjectDebug = nid(), cfgProjectRelease = nid(), cfgTargetDebug = nid(), cfgTargetRelease = nid();
@@ -50,16 +51,17 @@ function ensureGroup(relDir) {
   if (groups.has(relDir)) return groups.get(relDir);
   const parts = relDir ? relDir.split('/') : [];
   const id = nid();
-  const g = { id, name: parts.length ? parts[parts.length - 1] : appName, path: parts.length ? parts[parts.length - 1] : appName, children: [] };
+  const g = { id, name: parts.length ? parts[parts.length - 1] : appName, path: parts.length ? parts[parts.length - 1] : appName, relDir, children: [] };
   groups.set(relDir, g);
   if (relDir) {
     const parentRel = parts.slice(0, -1).join('/');
     const parent = ensureGroup(parentRel);
-    parent.children.push({ kind: 'group', id });
+    parent.children.push({ kind: 'group', id, rel: relDir, name: g.name });
   }
   return g;
 }
 ensureGroup('');
+srcGroup = groups.get('').id;
 for (const e of swiftEntries) {
   const g = ensureGroup(e.dir);
   g.children.push({ kind: 'file', id: fileIds.get(e.rel).ref, name: e.name });
@@ -92,7 +94,7 @@ const groupBlocks = [];
 for (const [rel, g] of groups) {
   const children = [];
   // groups first, then files
-  for (const c of g.children.filter(c => c.kind === 'group')) children.push(`\t\t\t\t${c.id} /* ${groups.get([rel, c.name].filter(Boolean).join('/')).name} */,`);
+  for (const c of g.children.filter(c => c.kind === 'group')) children.push(`\t\t\t\t${c.id} /* ${c.name} */,`);
   for (const c of g.children.filter(c => c.kind === 'file')) children.push(`\t\t\t\t${c.id} /* ${c.name} */,`);
   for (const c of g.children.filter(c => c.kind === 'assets')) children.push(`\t\t\t\t${c.id} /* ${c.name} */,`);
   groupBlocks.push(`\t\t${g.id} /* ${g.name} */ = {
