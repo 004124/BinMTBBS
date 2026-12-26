@@ -708,7 +708,9 @@ enum ProfileParser {
         }
         if avatar.isEmpty, uid > 0 { avatar = Author.avatarURL(for: uid)?.absoluteString ?? "" }
 
-        let level = info?.first(where: { $0.hasClass("kmlevs") })?.text ?? regexGroups("Lv\\.\\s*\\d+", in: root.text)?.first ?? ""
+        let level = info?.all({ $0.hasClass("kmlevs") }).compactMap({ $0.text.isEmpty ? nil : $0.text }).first
+            ?? root.all({ $0.hasClass("kmlevs") }).compactMap({ $0.text.isEmpty ? nil : $0.text }).first
+            ?? regexGroups("Lv\\.\\s*\\d+", in: root.text)?.first ?? ""
         var groupTitle = info?.first(where: { $0.hasClass("kmlev") && !$0.hasClass("kmlevs") })?.text ?? ""
         if groupTitle == level { groupTitle = "" }
 
@@ -761,7 +763,7 @@ enum ProfileParser {
         var onlineHours = ""
         var regTime = ""
         var lastVisit = ""
-        if let detailBox = root.first(where: { $0.hasClass("comiis_space_profile") }) {
+        if let detailBox = root.first(where: { $0.hasClass("comiis_space_profile") && $0.first(where: { $0.hasClass("profile_rs") }) != nil }) {
             for li in detailBox.findAll("li") {
                 let label = (li.find("span")?.text ?? "").replacingOccurrences(of: "[:：\\s]", with: "", options: .regularExpression)
                 let value = li.first(where: { $0.hasClass("profile_rs") })?.text ?? li.text.replacingOccurrences(of: li.find("span")?.text ?? "", with: "")

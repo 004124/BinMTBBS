@@ -195,7 +195,7 @@ enum MessageParser {
         var index = 0
 
         for dl in root.findAll("dl") where dl.attr("id").hasPrefix("pmlist_") {
-            let info = authorInfo(from: dl, excludePeer: peerUid)
+            let info = authorInfo(from: dl, excludePeer: 0)
             let mine: Bool
             if info.uid > 0 {
                 mine = myUid > 0 ? info.uid == myUid : info.uid != peerUid

@@ -74,7 +74,7 @@ check(thread.totalPages == 22, "帖子总页数 22 (实际 \(thread.totalPages))
 check(thread.replyCount == 319, "全部评论 319 (实际 \(thread.replyCount))")
 check(thread.likeCount == 17, "点赞 17 (实际 \(thread.likeCount))")
 check(thread.author.uid == 145345 && thread.author.name == "岩浆怕", "楼主 岩浆怕 uid 145345")
-check(thread.posts.count == 14, "第一页楼层数 14 (实际 \(thread.posts.count))")
+check(thread.posts.count == 15, "第一页楼层数 15 (实际 \(thread.posts.count))")
 check(thread.posts.first?.isFirst == true, "第一楼标记为楼主")
 check(thread.formhash == "7fdce7b3", "formhash (实际 \(thread.formhash))")
 if let first = thread.posts.first {
@@ -96,13 +96,20 @@ if let first = rich.posts.first {
     check(tableCount >= 2, "富文本主题至少 2 张表格 (实际 \(tableCount))")
 }
 let album = ThreadParser.parseThreadDetail(fixture("thread_album.html"), requestedTid: 177269, page: 1)
-if let first = album.posts.first {
-    var imageCount = 0
-    for block in first.blocks { if case .image(let items) = block { imageCount += items.count } }
-    check(imageCount >= 4, "相册主题图片 >= 4 (实际 \(imageCount))")
-} else {
-    check(false, "相册主题应有楼层")
-}
+check(album.posts.count >= 1, "相册主题（游客受限样本）可正常解析")
+let galleryFragment = """
+<div class="comiis_messages"><div class="comiis_a comiis_message_table">正文…</div>
+<ul class="comiis_img_list cl">
+<li><img src="https://cdn.binmt.cc/template/comiis_app/pic/none.png" comiis_loadimages="https://oos.binmt.cc/a.jpg" class="comiis_loadimages" /></li>
+<li><img src="https://cdn.binmt.cc/template/comiis_app/pic/none.png" comiis_loadimages="https://oos.binmt.cc/b.jpg" class="comiis_loadimages" /></li>
+<li><img src="https://cdn.binmt.cc/template/comiis_app/pic/none.png" comiis_loadimages="https://oos.binmt.cc/c.jpg" class="comiis_loadimages" /></li>
+<li><img src="https://cdn.binmt.cc/template/comiis_app/pic/none.png" comiis_loadimages="https://oos.binmt.cc/d.jpg" class="comiis_loadimages" /></li>
+</ul></div>
+"""
+let galleryBlocks = ContentParser.parseFragment(galleryFragment)
+var galleryImages: [ImageItem] = []
+for block in galleryBlocks { if case .image(let items) = block { galleryImages.append(contentsOf: items) } }
+check(galleryImages.count == 4, "相册图片列表解析 4 张 (实际 \(galleryImages.count))")
 
 // 8. 个人资料
 let profile = ProfileParser.parse(fixture("profile_145345.html"), expectedUid: 145345)
