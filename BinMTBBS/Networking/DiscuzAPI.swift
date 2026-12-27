@@ -344,7 +344,7 @@ final class DiscuzAPI {
         return "回复成功"
     }
 
-    func addComment(tid: Int, pid: Int, message: String, formhash: String) async throws -> String {
+    func addComment(tid: Int, pid: Int, fid: Int = 0, replyToName: String = "", message: String, formhash: String) async throws -> String {
         let text = message.trimmingCharacters(in: .whitespacesAndNewlines)
         guard !text.isEmpty else { throw APIError.server("评论内容不能为空") }
         let hash = formhash.isEmpty ? try await currentFormhash() : formhash
@@ -369,8 +369,48 @@ final class DiscuzAPI {
         )
         try throwIfLoginRequired(result)
         let message = pageNotice(result)
-        if looksLikeError(message) { throw APIError.server(message) }
+        if looksLikeError(message) {
+            // 论坛可能关闭了某些楼层/用户组的“点评”权限（allowcommentpost），
+            // 或该楼层已删除；此时自动改为引用该楼层的帖子回复，保证“回复他人评论”可用。
+            if message.contains("不能点评") || message.contains("帖子尚未找到") || message.contains("点评此帖") {
+                return try await replyForCommentFallback(
+                    tid: tid, pid: pid, fid: fid, formhash: hash,
+                    message: text, replyToName: replyToName
+                )
+            }
+            throw APIError.server(message)
+        }
         return message.contains("成功") ? message : "评论成功"
+    }
+
+    /// 点评被禁止时的回退：用帖子回复（repquote 引用该楼层）发送，正文保留 @对方。
+    private func replyForCommentFallback(tid: Int, pid: Int, fid: Int, formhash: String, message: String, replyToName: String) async throws -> String {
+        var targetFid = fid
+        if targetFid <= 0 {
+            targetFid = (try? await fetchThread(tid: tid, page: 1))?.fid ?? 0
+        }
+        guard targetFid > 0 else { throw APIError.server("该楼层不允许点评，且无法获取版块信息") }
+        let name = replyToName.trimmingCharacters(in: .whitespacesAndNewlines)
+        let finalMessage: String
+        if name.isEmpty {
+            finalMessage = message
+        } else if message.hasPrefix("回复 @\(name)") {
+            finalMessage = message
+        } else {
+            finalMessage = "回复 @\(name)：\(message)"
+        }
+        let context = (try? await fetchReplyContext(tid: tid, fid: targetFid, pid: pid)) ?? ReplyContext()
+        do {
+            _ = try await reply(tid: tid, fid: targetFid, formhash: formhash, message: finalMessage, replyToPid: pid, context: context)
+        } catch let APIError.server(errorMessage) {
+            // 某些设置禁止引用自己/主题帖，退化为不带引用的普通回复，正文已带 @对方。
+            if errorMessage.contains("引用") || errorMessage.contains("回复") {
+                _ = try await reply(tid: tid, fid: targetFid, formhash: formhash, message: finalMessage, replyToPid: nil, context: ReplyContext())
+            } else {
+                throw APIError.server(errorMessage)
+            }
+        }
+        return name.isEmpty ? "回复成功（该楼层不支持点评，已发布为帖子回复）" : "回复 @\(name) 成功（该楼层不支持点评，已发布为帖子回复）"
     }
 
     private func likeFailureMessage(_ message: String) -> String? {
@@ -810,7 +850,16 @@ final class DiscuzAPI {
         if !already && failureWords.contains(where: { message.contains($0) }) {
             throw APIError.server(message)
         }
-        let fresh = try? await fetchSignState()
+        var fresh = try? await fetchSignState()
+        // 签到请求成功时立即把本地状态置为已签，避免签到页模板缺少“已签到”标记时按钮仍可重复点击
+        if fresh == nil {
+            var fallback = SignState()
+            fallback.formhash = state.formhash
+            fallback.signedToday = true
+            fresh = fallback
+        } else {
+            fresh?.signedToday = true
+        }
         return SignResult(alreadySigned: already, message: message, state: fresh)
     }
 

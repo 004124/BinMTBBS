@@ -253,5 +253,22 @@ if notices.count == 3 {
     check(notices[2].title == "您的账号已通过审核", "系统提醒标题")
 }
 
+// 14. 签到状态解析：未签到时不能因为没有按钮就默认“已签到”
+let unsignedSignHTML = """
+<div class="comiis_k_misign"><div class="comiis_btnbox"><button id="signresult">立即签到</button></div></div>
+"""
+let unsignedSign = SignInParser.parseState(unsignedSignHTML)
+check(!unsignedSign.signedToday, "签到页“立即签到”按钮解析为未签到")
+let signedSignHTML = """
+<div class="comiis_k_misign"><div class="comiis_btnbox"><button id="signresult">今日已签到</button></div></div>
+"""
+let signedSign = SignInParser.parseState(signedSignHTML)
+check(signedSign.signedToday, "签到页“今日已签到”按钮解析为已签到")
+let noButtonSignHTML = """
+<div class="comiis_k_misign"><div class="comiis_qdinfo"><ul><li><span class="comiis_tm">今日排名</span> 12</li></ul></div></div>
+"""
+let noButtonSign = SignInParser.parseState(noButtonSignHTML)
+check(!noButtonSign.signedToday, "签到页缺少按钮且无已签文案时默认未签到")
+
 print("\nRESULT failures=\(failures)")
 exit(failures == 0 ? 0 : 1)

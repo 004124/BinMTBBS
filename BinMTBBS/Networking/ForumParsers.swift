@@ -886,9 +886,18 @@ enum SignInParser {
         }
         let button = root.byId("signresult")
         let buttonBox = root.first(where: { $0.hasClass("comiis_btnbox") })
-        let signedByButton = button == nil || !(button?.text.contains("签到") == true && !(button?.text.contains("已签到") ?? false))
-        let signedByText = buttonBox?.text.contains("已签到") ?? false
-        state.signedToday = signedByText || signedByButton
+        // 注意：没有 "立即签到" 按钮并不代表已签到（移动版可能把按钮渲染在其他容器），
+        // 之前 button == nil 时默认 true，导致按钮直接置灰显示“今日已签到”，签到功能无法点击。
+        let buttonText = button?.text ?? buttonBox?.text ?? ""
+        let pageText = normalizedSpace(root.text)
+        let signedByText = pageText.contains("今日已签到") || pageText.contains("今天已签到") || pageText.contains("今日已签")
+            || pageText.contains("已经签到") || pageText.contains("已连续签到")
+        if !buttonText.isEmpty {
+            // 以实际签到按钮文案为准：按钮写“立即签到/签到”就是未签，写“已签到”才是已签。
+            state.signedToday = buttonText.contains("已签到") || buttonText.contains("已签") || buttonText.contains("明天再来")
+        } else {
+            state.signedToday = signedByText
+        }
         if let rules = root.first(where: { $0.hasClass("comiis_qdinfo") })?.parent?.text, rules.count < 2000 { state.rulesText = "" }
         return state
     }

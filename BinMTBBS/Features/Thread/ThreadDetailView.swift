@@ -352,6 +352,7 @@ struct ThreadDetailView: View {
         .sheet(item: $commentTarget) { target in
             CommentSheetView(
                 tid: vm.tid,
+                fid: vm.detail?.fid ?? 0,
                 pid: target.post.pid,
                 formhash: vm.detail?.formhash ?? "",
                 author: target.post.author.name,
@@ -1072,6 +1073,7 @@ struct CommentSheetView: View {
     @EnvironmentObject private var app: AppState
     @Environment(\.dismiss) private var dismiss
     let tid: Int
+    let fid: Int
     let pid: Int
     let formhash: String
     let author: String
@@ -1083,8 +1085,9 @@ struct CommentSheetView: View {
     @State private var isSending = false
     @State private var errorMessage: String?
 
-    init(tid: Int, pid: Int, formhash: String, author: String, floor: String, replyToName: String? = nil, onSuccess: @escaping () -> Void) {
+    init(tid: Int, fid: Int = 0, pid: Int, formhash: String, author: String, floor: String, replyToName: String? = nil, onSuccess: @escaping () -> Void) {
         self.tid = tid
+        self.fid = fid
         self.pid = pid
         self.formhash = formhash
         self.author = author
@@ -1172,7 +1175,11 @@ struct CommentSheetView: View {
         isSending = true
         errorMessage = nil
         do {
-            let message = try await app.api.addComment(tid: tid, pid: pid, message: value, formhash: formhash)
+            let message = try await app.api.addComment(
+                tid: tid, pid: pid, fid: fid,
+                replyToName: replyToName ?? "",
+                message: value, formhash: formhash
+            )
             Haptics.success()
             app.showToast(message)
             onSuccess()
