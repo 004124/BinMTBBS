@@ -30,6 +30,13 @@ enum ReplyTarget: Identifiable, Hashable {
     }
 }
 
+struct CommentTarget: Identifiable {
+    let post: Post
+    let replyTo: CommentItem?
+
+    var id: String { "\(post.pid)-\(replyTo?.id ?? "floor")" }
+}
+
 // MARK: - Thread view model
 
 @MainActor
@@ -297,7 +304,7 @@ struct ThreadDetailView: View {
     @EnvironmentObject private var app: AppState
     @StateObject private var vm: ThreadViewModel
     @State private var replyTarget: ReplyTarget?
-    @State private var commentTarget: Post?
+    @State private var commentTarget: CommentTarget?
 
     init(tid: Int, initialPid: Int? = nil) {
         self.tid = tid
@@ -342,13 +349,14 @@ struct ThreadDetailView: View {
             )
             .environmentObject(app)
         }
-        .sheet(item: $commentTarget) { post in
+        .sheet(item: $commentTarget) { target in
             CommentSheetView(
                 tid: vm.tid,
-                pid: post.pid,
+                pid: target.post.pid,
                 formhash: vm.detail?.formhash ?? "",
-                author: post.author.name,
-                floor: post.floor,
+                author: target.post.author.name,
+                floor: target.post.floor,
+                replyToName: target.replyTo?.author,
                 onSuccess: { Task { await vm.afterOwnAction() } }
             )
             .environmentObject(app)
@@ -374,6 +382,7 @@ struct ThreadDetailView: View {
                             showAuthorHeader: false,
                             onLike: { perform { try await vm.togglePostLike(pid: op.pid) } },
                             onComment: { openComment(op) },
+                            onReplyComment: { comment in openComment(op, replyTo: comment) },
                             onReply: { openReply(op) }
                         )
                         .id(op.pid)
@@ -389,6 +398,7 @@ struct ThreadDetailView: View {
                             showAuthorHeader: true,
                             onLike: { perform { try await vm.togglePostLike(pid: post.pid) } },
                             onComment: { openComment(post) },
+                            onReplyComment: { comment in openComment(post, replyTo: comment) },
                             onReply: { openReply(post) }
                         )
                         .id(post.pid)
@@ -472,7 +482,7 @@ struct ThreadDetailView: View {
     }
 
     private func bottomBar(_ detail: ThreadDetail) -> some View {
-        HStack(spacing: 10) {
+        HStack(spacing: 8) {
             Button {
                 Haptics.tap()
                 guard app.requireLogin(reason: "登录后即可回复") else { return }
@@ -480,13 +490,12 @@ struct ThreadDetailView: View {
             } label: {
                 HStack(spacing: 7) {
                     Image(systemName: "square.and.pencil").font(.system(size: 14, weight: .semibold))
-                    Text("写回复…").font(.system(size: 13.5)).foregroundStyle(Color.mtSecondary)
+                    Text("写回复…").font(.system(size: 13.5)).foregroundStyle(Color.mtText.opacity(0.72))
                     Spacer()
                 }
-                .padding(.horizontal, 13)
-                .frame(height: 40)
-                .background(Color.mtCardAlt, in: Capsule())
-                .overlay(Capsule().stroke(Color.mtSeparator.opacity(0.6), lineWidth: 0.5))
+                .padding(.leading, 10)
+                .frame(height: 38)
+                .contentShape(Rectangle())
             }
             .buttonStyle(.plain)
 
@@ -506,11 +515,12 @@ struct ThreadDetailView: View {
             }
             .buttonStyle(.plain)
         }
-        .padding(.horizontal, 16)
-        .padding(.top, 9)
-        .padding(.bottom, 8)
-        .background(.ultraThinMaterial)
-        .overlay(alignment: .top) { DividerLine() }
+        .padding(.horizontal, 10)
+        .padding(.vertical, 5)
+        .systemGlassBar()
+        .padding(.horizontal, 14)
+        .padding(.top, 4)
+        .padding(.bottom, 6)
     }
 
     private func bottomIcon(_ name: String, _ count: Int?, active: Bool) -> some View {
@@ -531,9 +541,9 @@ struct ThreadDetailView: View {
         replyTarget = .post(pid: post.pid, author: post.author.name, floor: post.floor)
     }
 
-    private func openComment(_ post: Post) {
+    private func openComment(_ post: Post, replyTo: CommentItem? = nil) {
         guard app.requireLogin(reason: "登录后即可评论") else { return }
-        commentTarget = post
+        commentTarget = CommentTarget(post: post, replyTo: replyTo)
     }
 
     private func perform(_ operation: @escaping () async throws -> String) {
@@ -652,6 +662,7 @@ struct PostCardView: View {
     let showAuthorHeader: Bool
     let onLike: () -> Void
     let onComment: () -> Void
+    let onReplyComment: (CommentItem) -> Void
     let onReply: () -> Void
 
     private var isThreadAuthor: Bool {
@@ -785,6 +796,10 @@ struct PostCardView: View {
             HStack(spacing: 5) {
                 Image(systemName: "text.bubble.fill").font(.system(size: 10.5, weight: .semibold)).foregroundStyle(Color.mtAccent)
                 Text("评论 \(post.comments.count)").font(.system(size: 11.5, weight: .semibold)).foregroundStyle(Color.mtSecondary)
+                Spacer()
+                if post.comments.count > 0 {
+                    Text("点击评论可回复").font(.system(size: 10.5)).foregroundStyle(Color.mtTertiary)
+                }
             }
             VStack(alignment: .leading, spacing: 6) {
                 ForEach(post.comments) { comment in
@@ -797,11 +812,25 @@ struct PostCardView: View {
                         }
                         return author + Text(comment.text).font(.system(size: 12.5)).foregroundColor(.mtText)
                     }()
-                    combined
-                        .lineSpacing(2.5)
-                        .frame(maxWidth: .infinity, alignment: .leading)
+                    Button {
+                        Haptics.tap()
+                        onReplyComment(comment)
+                    } label: {
+                        HStack(alignment: .top, spacing: 6) {
+                            combined
+                                .lineSpacing(2.5)
+                                .multilineTextAlignment(.leading)
+                                .frame(maxWidth: .infinity, alignment: .leading)
+                            Image(systemName: "arrowshape.turn.up.left")
+                                .font(.system(size: 10, weight: .semibold))
+                                .foregroundStyle(Color.mtTertiary)
+                                .padding(.top, 2)
+                        }
                         .padding(.horizontal, 9).padding(.vertical, 7)
                         .background(Color.mtCardAlt.opacity(0.75), in: RoundedRectangle(cornerRadius: 9, style: .continuous))
+                        .contentShape(Rectangle())
+                    }
+                    .buttonStyle(.plain)
                 }
             }
         }
@@ -1047,21 +1076,46 @@ struct CommentSheetView: View {
     let formhash: String
     let author: String
     let floor: String
+    let replyToName: String?
     let onSuccess: () -> Void
 
-    @State private var text = ""
+    @State private var text: String
     @State private var isSending = false
     @State private var errorMessage: String?
+
+    init(tid: Int, pid: Int, formhash: String, author: String, floor: String, replyToName: String? = nil, onSuccess: @escaping () -> Void) {
+        self.tid = tid
+        self.pid = pid
+        self.formhash = formhash
+        self.author = author
+        self.floor = floor
+        self.replyToName = replyToName
+        self.onSuccess = onSuccess
+        _text = State(initialValue: replyToName.map { "回复 @\($0)：" } ?? "")
+    }
 
     var body: some View {
         NavigationStack {
             VStack(alignment: .leading, spacing: 14) {
                 HStack(spacing: 8) {
-                    Image(systemName: "text.bubble.fill").foregroundStyle(Color.mtAccent)
-                    Text("评论 @\(author)\(floor.isEmpty ? "" : "（\(floor)）")")
-                        .font(.system(size: 13.5, weight: .semibold))
-                        .foregroundStyle(Color.mtText)
-                        .lineLimit(2)
+                    Image(systemName: replyToName == nil ? "text.bubble.fill" : "arrowshape.turn.up.left.fill").foregroundStyle(Color.mtAccent)
+                    VStack(alignment: .leading, spacing: 2) {
+                        if let replyToName = replyToName {
+                            Text("回复 @\(replyToName) 的评论")
+                                .font(.system(size: 13.5, weight: .semibold))
+                                .foregroundStyle(Color.mtText)
+                                .lineLimit(2)
+                            Text("评论对象：@\(author)\(floor.isEmpty ? "" : "（\(floor)）")")
+                                .font(.system(size: 11.5))
+                                .foregroundStyle(Color.mtSecondary)
+                                .lineLimit(1)
+                        } else {
+                            Text("评论 @\(author)\(floor.isEmpty ? "" : "（\(floor)）")")
+                                .font(.system(size: 13.5, weight: .semibold))
+                                .foregroundStyle(Color.mtText)
+                                .lineLimit(2)
+                        }
+                    }
                     Spacer()
                 }
                 .padding(12)
@@ -1070,7 +1124,7 @@ struct CommentSheetView: View {
 
                 ZStack(alignment: .topLeading) {
                     if text.isEmpty {
-                        Text("写几句评论…").font(.system(size: 14.5)).foregroundStyle(Color.mtTertiary).padding(.top, 10).padding(.leading, 5)
+                        Text(replyToName == nil ? "写几句评论…" : "写几句回复…").font(.system(size: 14.5)).foregroundStyle(Color.mtTertiary).padding(.top, 10).padding(.leading, 5)
                     }
                     TextEditor(text: $text)
                         .font(.system(size: 15))
@@ -1091,7 +1145,7 @@ struct CommentSheetView: View {
             }
             .padding(16)
             .background(Color.mtBackground.ignoresSafeArea())
-            .navigationTitle("评论")
+            .navigationTitle(replyToName == nil ? "评论" : "回复评论")
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 ToolbarItem(placement: .topBarLeading) {

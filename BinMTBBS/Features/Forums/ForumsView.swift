@@ -400,15 +400,10 @@ struct ForumThreadListView: View {
                     Image(systemName: "square.and.pencil").font(.system(size: 15, weight: .semibold))
                     Text("发帖").font(.system(size: 14, weight: .semibold))
                 }
-                .foregroundStyle(.white)
-                .padding(.horizontal, 18)
-                .frame(height: 46)
-                .background(Color.mtAccentGradient, in: Capsule())
-                .shadow(color: Color.mtAccent.opacity(0.35), radius: 12, x: 0, y: 6)
             }
-            .buttonStyle(.plain)
+            .buttonStyle(PrimaryButtonStyle(fullWidth: false, height: 46))
             .padding(.trailing, 18)
-            .padding(.bottom, 18)
+            .padding(.bottom, 14)
         }
         .refreshable { await vm.refresh() }
         .task { await vm.loadInitial() }

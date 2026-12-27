@@ -28,6 +28,11 @@ struct BinMTBBSApp: App {
     }
 
     static func configureAppearance() {
+        if #available(iOS 26.0, *) {
+            // iOS 26 起使用系统默认 Liquid Glass 外观，不覆盖 TabBar / NavigationBar，
+            // 否则自定义 UITabBarAppearance 会让系统液态玻璃失效。
+            return
+        }
         let tabAppearance = UITabBarAppearance()
         tabAppearance.configureWithDefaultBackground()
         tabAppearance.backgroundEffect = UIBlurEffect(style: .systemChromeMaterial)

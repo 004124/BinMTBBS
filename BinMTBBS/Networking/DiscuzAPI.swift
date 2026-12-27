@@ -40,7 +40,7 @@ final class DiscuzAPI {
         if text.isEmpty { return false }
         let successWords = ["成功", "已提交", "已保存", "需要审核", "审核通过", "已关注", "已取消", "已收藏", "已签到"]
         if successWords.contains(where: { text.contains($0) }) { return false }
-        let words = ["抱歉", "错误", "失败", "不能", "无法", "无权", "权限", "非法", "来路", "禁止", "不存在", "未定义", "太快", "间隔", "请先登录", "未登录"]
+        let words = ["抱歉", "错误", "失败", "不能", "无法", "无权", "权限", "不允许", "非法", "来路", "禁止", "不存在", "未定义", "太快", "间隔", "请先登录", "未登录"]
         return words.contains(where: { text.contains($0) })
     }
 
@@ -210,16 +210,35 @@ final class DiscuzAPI {
     }
 
     func fetchHotFeed(page: Int) async throws -> ThreadListPage {
-        let result = try await http.get(
+        // 热帖列表走 Comiis 门户插件，依赖论坛会话（saltkey/sid）与 WAF Cookie。
+        // 冷启动若先并发请求插件，可能因为还没有会话而返回空列表；这里先预热门户页。
+        let hasSession = session.cookies().contains { $0.name.lowercased().contains("saltkey") && !$0.value.isEmpty }
+        if page == 1 && !hasSession {
+            _ = try? await http.get("forum.php", query: ["mod": "guide", "view": "hot", "mobile": "2"])
+        }
+        var result = try await http.get(
             "plugin.php",
             query: ["id": "comiis_app_portal", "pid": "1", "page": "\(page)", "comiis_list": "yes", "inajax": "1"],
             headers: ajaxHeaders,
             referer: "https://bbs.binmt.cc/forum.php?mod=guide&view=hot&mobile=2"
         )
-        let root = HTMLParser.parse(result.text)
+        var root = HTMLParser.parse(result.text)
+        var threads = ForumListParser.parseThreads(root)
+        if threads.isEmpty && page == 1 {
+            // 会话刚建立时偶尔仍会拿到空 CDATA，重新取一次门户后重试
+            _ = try? await http.get("forum.php", query: ["mod": "guide", "view": "hot", "mobile": "2"])
+            result = try await http.get(
+                "plugin.php",
+                query: ["id": "comiis_app_portal", "pid": "1", "page": "\(page)", "comiis_list": "yes", "inajax": "1"],
+                headers: ajaxHeaders,
+                referer: "https://bbs.binmt.cc/forum.php?mod=guide&view=hot&mobile=2"
+            )
+            root = HTMLParser.parse(result.text)
+            threads = ForumListParser.parseThreads(root)
+        }
         var pageData = ThreadListPage()
         pageData.page = page
-        pageData.threads = ForumListParser.parseThreads(root)
+        pageData.threads = threads
         pageData.totalPages = pageData.threads.count >= 15 ? page + 1 : page
         return pageData
     }
@@ -329,25 +348,27 @@ final class DiscuzAPI {
         let text = message.trimmingCharacters(in: .whitespacesAndNewlines)
         guard !text.isEmpty else { throw APIError.server("评论内容不能为空") }
         let hash = formhash.isEmpty ? try await currentFormhash() : formhash
-        let form: [String: String] = ["formhash": hash, "message": text, "posttime": "\(Int(Date().timeIntervalSince1970))"]
-        var result = try await http.post(
+        // Discuz 点评接口：forum.php?mod=post&action=reply&comment=yes&...&commentsubmit=yes
+        // （post_newreply.php 中由 $_GET['comment'] + submitcheck('commentsubmit') 处理）
+        let form: [String: String] = [
+            "formhash": hash,
+            "message": text,
+            "handlekey": "comment",
+            "commentsubmit": "yes",
+            "posttime": "\(Int(Date().timeIntervalSince1970))"
+        ]
+        let result = try await http.post(
             "forum.php",
-            query: ["mod": "post", "action": "comment", "tid": "\(tid)", "pid": "\(pid)", "commentsubmit": "yes", "mobile": "2"],
+            query: [
+                "mod": "post", "action": "reply", "comment": "yes",
+                "tid": "\(tid)", "pid": "\(pid)", "commentsubmit": "yes",
+                "infloat": "yes", "handlekey": "comment", "mobile": "2"
+            ],
             form: form,
             referer: threadReferer(tid)
         )
         try throwIfLoginRequired(result)
-        var message = pageNotice(result)
-        if message.contains("未定义操作") || message.contains("undefined_action") {
-            result = try await http.post(
-                "forum.php",
-                query: ["mod": "post", "action": "reply", "comment": "yes", "tid": "\(tid)", "pid": "\(pid)", "commentsubmit": "yes", "mobile": "2"],
-                form: form,
-                referer: threadReferer(tid)
-            )
-            try throwIfLoginRequired(result)
-            message = pageNotice(result)
-        }
+        let message = pageNotice(result)
         if looksLikeError(message) { throw APIError.server(message) }
         return message.contains("成功") ? message : "评论成功"
     }

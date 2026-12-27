@@ -340,8 +340,7 @@ struct IconCircleButton: View {
                 .font(.system(size: size * 0.42, weight: .semibold))
                 .foregroundStyle(tint)
                 .frame(width: size, height: size)
-                .background(background, in: Circle())
-                .overlay(Circle().stroke(Color.mtSeparator, lineWidth: 0.5))
+                .adaptiveGlassCircle()
         }
         .buttonStyle(.plain)
     }
@@ -353,17 +352,31 @@ struct PrimaryButtonStyle: ButtonStyle {
     var fullWidth: Bool = true
     var height: CGFloat = 48
 
+    @ViewBuilder
     func makeBody(configuration: Configuration) -> some View {
-        configuration.label
-            .font(.system(size: 15.5, weight: .semibold))
-            .foregroundStyle(.white)
-            .frame(maxWidth: fullWidth ? .infinity : nil)
-            .frame(height: height)
-            .padding(.horizontal, fullWidth ? 0 : 20)
-            .background(Color.mtAccentGradient, in: RoundedRectangle(cornerRadius: 14, style: .continuous))
-            .opacity(configuration.isPressed ? 0.82 : 1)
-            .scaleEffect(configuration.isPressed ? 0.985 : 1)
-            .animation(.easeOut(duration: 0.15), value: configuration.isPressed)
+        if #available(iOS 26.0, *) {
+            configuration.label
+                .font(.system(size: 15.5, weight: .semibold))
+                .foregroundStyle(.white)
+                .frame(maxWidth: fullWidth ? .infinity : nil)
+                .frame(height: height)
+                .padding(.horizontal, fullWidth ? 0 : 20)
+                .glassEffect(.regular.tint(Color.mtAccent).interactive(), in: RoundedRectangle(cornerRadius: 16, style: .continuous))
+                .opacity(configuration.isPressed ? 0.84 : 1)
+                .scaleEffect(configuration.isPressed ? 0.985 : 1)
+                .animation(.easeOut(duration: 0.15), value: configuration.isPressed)
+        } else {
+            configuration.label
+                .font(.system(size: 15.5, weight: .semibold))
+                .foregroundStyle(.white)
+                .frame(maxWidth: fullWidth ? .infinity : nil)
+                .frame(height: height)
+                .padding(.horizontal, fullWidth ? 0 : 20)
+                .background(Color.mtAccentGradient, in: RoundedRectangle(cornerRadius: 14, style: .continuous))
+                .opacity(configuration.isPressed ? 0.82 : 1)
+                .scaleEffect(configuration.isPressed ? 0.985 : 1)
+                .animation(.easeOut(duration: 0.15), value: configuration.isPressed)
+        }
     }
 }
 
@@ -372,16 +385,28 @@ struct SecondaryButtonStyle: ButtonStyle {
     var height: CGFloat = 42
     var tint: Color = .mtText
 
+    @ViewBuilder
     func makeBody(configuration: Configuration) -> some View {
-        configuration.label
-            .font(.system(size: 14, weight: .semibold))
-            .foregroundStyle(tint)
-            .frame(maxWidth: fullWidth ? .infinity : nil)
-            .frame(height: height)
-            .padding(.horizontal, 16)
-            .background(Color.mtCardAlt, in: RoundedRectangle(cornerRadius: 12, style: .continuous))
-            .overlay(RoundedRectangle(cornerRadius: 12, style: .continuous).stroke(Color.mtSeparator, lineWidth: 0.5))
-            .opacity(configuration.isPressed ? 0.75 : 1)
+        if #available(iOS 26.0, *) {
+            configuration.label
+                .font(.system(size: 14, weight: .semibold))
+                .foregroundStyle(tint)
+                .frame(maxWidth: fullWidth ? .infinity : nil)
+                .frame(height: height)
+                .padding(.horizontal, 16)
+                .glassEffect(.regular.interactive(), in: RoundedRectangle(cornerRadius: 14, style: .continuous))
+                .opacity(configuration.isPressed ? 0.78 : 1)
+        } else {
+            configuration.label
+                .font(.system(size: 14, weight: .semibold))
+                .foregroundStyle(tint)
+                .frame(maxWidth: fullWidth ? .infinity : nil)
+                .frame(height: height)
+                .padding(.horizontal, 16)
+                .background(Color.mtCardAlt, in: RoundedRectangle(cornerRadius: 12, style: .continuous))
+                .overlay(RoundedRectangle(cornerRadius: 12, style: .continuous).stroke(Color.mtSeparator, lineWidth: 0.5))
+                .opacity(configuration.isPressed ? 0.75 : 1)
+        }
     }
 }
 
@@ -607,7 +632,7 @@ struct PillTabBar<T: Hashable>: View {
             }
         }
         .padding(4)
-        .background(Color.mtCardAlt, in: Capsule())
+        .systemGlassCapsuleSurface()
     }
 }
 
@@ -626,247 +651,49 @@ struct DividerLine: View {
     }
 }
 
-// MARK: - Liquid Glass Dock
+// MARK: - System Liquid Glass helpers (iOS 26+)
 
-/// 底部悬浮液态玻璃 Dock：材质模糊 + 液态流动光斑 + 镜面高光描边 + 选中透镜。
-struct LiquidGlassDock: View {
-    @Binding var selection: AppTab
-    var unread: Int = 0
-    @Namespace private var selectionNamespace
-    @Environment(\.colorScheme) private var colorScheme
-    @Environment(\.accessibilityReduceMotion) private var reduceMotion
-
-    private struct Item {
-        let tab: AppTab
-        let title: String
-        let icon: String
-    }
-
-    private let items: [Item] = [
-        Item(tab: .home, title: "首页", icon: "house.fill"),
-        Item(tab: .forums, title: "版块", icon: "square.grid.2x2.fill"),
-        Item(tab: .messages, title: "消息", icon: "bubble.left.and.bubble.right.fill"),
-        Item(tab: .profile, title: "我的", icon: "person.crop.circle.fill")
-    ]
-
-    private var isDark: Bool { colorScheme == .dark }
-
-    var body: some View {
-        ZStack {
-            // 玻璃基材
-            Capsule(style: .continuous)
-                .fill(.ultraThinMaterial)
-
-            // 玻璃体内的冷暖渐变染色
-            Capsule(style: .continuous)
-                .fill(
-                    LinearGradient(
-                        colors: isDark
-                            ? [Color.white.opacity(0.10), Color(hex: "#5B8CFF").opacity(0.12), Color(hex: "#8B6CFF").opacity(0.10)]
-                            : [Color.white.opacity(0.48), Color(hex: "#DDEBFF").opacity(0.28), Color(hex: "#EDE7FF").opacity(0.24)],
-                        startPoint: .topLeading,
-                        endPoint: .bottomTrailing
-                    )
-                )
-
-            // 液态流动光斑
-            LiquidGlassBlobs(reduceMotion: reduceMotion, isDark: isDark)
-
-            // 顶部镜面高光
-            Ellipse()
-                .fill(
-                    LinearGradient(
-                        colors: [Color.white.opacity(isDark ? 0.26 : 0.72), Color.white.opacity(0.0)],
-                        startPoint: .top,
-                        endPoint: .bottom
-                    )
-                )
-                .frame(height: 24)
-                .blur(radius: 5)
-                .padding(.horizontal, 30)
-                .frame(maxHeight: .infinity, alignment: .top)
-                .offset(y: 1)
-                .allowsHitTesting(false)
-
-            // 四个入口
-            HStack(spacing: 2) {
-                ForEach(items, id: \.tab) { item in
-                    dockButton(item)
+/// 与系统 Liquid Glass 协作的悬浮胶囊表面；iOS 26 以下退回毛玻璃材质胶囊。
+extension View {
+    @ViewBuilder
+    func systemGlassBar() -> some View {
+        if #available(iOS 26.0, *) {
+            self.glassEffect(.regular.interactive(), in: Capsule(style: .continuous))
+        } else {
+            self
+                .background(.ultraThinMaterial, in: Capsule(style: .continuous))
+                .overlay {
+                    Capsule(style: .continuous)
+                        .strokeBorder(
+                            LinearGradient(
+                                colors: [Color.white.opacity(0.72), Color.white.opacity(0.18)],
+                                startPoint: .topLeading,
+                                endPoint: .bottomTrailing
+                            ),
+                            lineWidth: 1
+                        )
                 }
-            }
-            .padding(.horizontal, 5)
-            .padding(.vertical, 5)
+                .shadow(color: Color.black.opacity(0.14), radius: 16, x: 0, y: 8)
         }
-        .frame(height: 64)
-        .clipShape(Capsule(style: .continuous))
-        .overlay {
-            // 外圈镜面描边：左上亮、右下淡，形成玻璃边缘折射
-            Capsule(style: .continuous)
-                .strokeBorder(
-                    LinearGradient(
-                        colors: isDark
-                            ? [Color.white.opacity(0.48), Color.white.opacity(0.10), Color.white.opacity(0.22)]
-                            : [Color.white.opacity(0.95), Color.white.opacity(0.28), Color.white.opacity(0.62)],
-                        startPoint: .topLeading,
-                        endPoint: .bottomTrailing
-                    ),
-                    lineWidth: 1.1
-                )
-        }
-        .overlay {
-            Capsule(style: .continuous)
-                .strokeBorder(Color.black.opacity(isDark ? 0.22 : 0.05), lineWidth: 0.6)
-                .padding(0.6)
-        }
-        .shadow(color: Color.black.opacity(isDark ? 0.46 : 0.16), radius: 22, x: 0, y: 12)
-        .shadow(color: Color.mtAccent.opacity(isDark ? 0.16 : 0.12), radius: 12, x: 0, y: 4)
     }
 
     @ViewBuilder
-    private func dockButton(_ item: Item) -> some View {
-        let selected = selection == item.tab
-        Button {
-            guard selection != item.tab else { return }
-            Haptics.selection()
-            if reduceMotion {
-                selection = item.tab
-            } else {
-                withAnimation(.spring(response: 0.42, dampingFraction: 0.76)) {
-                    selection = item.tab
-                }
-            }
-        } label: {
-            ZStack {
-                if selected {
-                    // 选中态的玻璃透镜
-                    Capsule(style: .continuous)
-                        .fill(
-                            LinearGradient(
-                                colors: isDark
-                                    ? [Color.white.opacity(0.18), Color(hex: "#6EA8FF").opacity(0.26)]
-                                    : [Color.white.opacity(0.82), Color(hex: "#D6E7FF").opacity(0.58)],
-                                startPoint: .topLeading,
-                                endPoint: .bottomTrailing
-                            )
-                        )
-                        .overlay {
-                            Capsule(style: .continuous)
-                                .strokeBorder(
-                                    LinearGradient(
-                                        colors: isDark
-                                            ? [Color.white.opacity(0.62), Color.white.opacity(0.10)]
-                                            : [Color.white, Color.white.opacity(0.35)],
-                                        startPoint: .topLeading,
-                                        endPoint: .bottomTrailing
-                                    ),
-                                    lineWidth: 0.9
-                                )
-                        }
-                        .shadow(color: Color.mtAccent.opacity(isDark ? 0.34 : 0.22), radius: 8, x: 0, y: 4)
-                        .shadow(color: Color.white.opacity(isDark ? 0.06 : 0.65), radius: 2, x: 0, y: -1)
-                        .matchedGeometryEffect(id: "liquid-glass-selection", in: selectionNamespace)
-                }
-
-                VStack(spacing: 2.5) {
-                    ZStack(alignment: .topTrailing) {
-                        Image(systemName: item.icon)
-                            .symbolRenderingMode(.hierarchical)
-                            .font(.system(size: 19, weight: .semibold))
-                            .foregroundStyle(selected ? Color.mtAccent : Color.mtSecondary)
-                            .scaleEffect(selected ? 1.06 : 1)
-                            .frame(width: 28, height: 23)
-                        if item.tab == .messages && unread > 0 {
-                            Text(unread > 99 ? "99+" : "\(unread)")
-                                .font(.system(size: 9.5, weight: .bold, design: .rounded))
-                                .foregroundStyle(.white)
-                                .padding(.horizontal, 4.5)
-                                .frame(minWidth: 16, minHeight: 16)
-                                .background(Color.mtRed, in: Capsule())
-                                .overlay(Capsule().stroke(Color.white.opacity(0.7), lineWidth: 0.8))
-                                .offset(x: 12, y: -7)
-                        }
-                    }
-                    Text(item.title)
-                        .font(.system(size: 10.5, weight: selected ? .bold : .medium))
-                        .foregroundStyle(selected ? Color.mtAccent : Color.mtSecondary)
-                        .lineLimit(1)
-                }
-                .frame(maxWidth: .infinity)
-                .frame(height: 54)
-                .contentShape(Capsule(style: .continuous))
-            }
+    func systemGlassCapsuleSurface() -> some View {
+        if #available(iOS 26.0, *) {
+            self.glassEffect(.regular, in: Capsule(style: .continuous))
+        } else {
+            self.background(Color.mtCardAlt, in: Capsule(style: .continuous))
         }
-        .buttonStyle(DockPressButtonStyle())
-        .accessibilityLabel(item.title)
-        .accessibilityAddTraits(selected ? .isSelected : [])
     }
-}
 
-private struct DockPressButtonStyle: ButtonStyle {
-    func makeBody(configuration: Configuration) -> some View {
-        configuration.label
-            .scaleEffect(configuration.isPressed ? 0.92 : 1)
-            .opacity(configuration.isPressed ? 0.86 : 1)
-            .animation(.spring(response: 0.28, dampingFraction: 0.7), value: configuration.isPressed)
-    }
-}
-
-private struct LiquidGlassBlobs: View {
-    let reduceMotion: Bool
-    let isDark: Bool
-
-    var body: some View {
-        TimelineView(.animation(minimumInterval: 1.0 / 30.0, paused: reduceMotion)) { timeline in
-            let t = reduceMotion ? 0 : timeline.date.timeIntervalSinceReferenceDate
-            GeometryReader { geo in
-                ZStack {
-                    blob(color: Color(hex: "#4AA8FF"), size: 118, x: geo.size.width * (0.22 + 0.18 * CGFloat(cos(t * 0.55))), y: geo.size.height * 0.42 + CGFloat(sin(t * 0.8)) * 10, radius: 26)
-                    blob(color: Color(hex: "#8B6CFF"), size: 128, x: geo.size.width * (0.55 + 0.22 * CGFloat(sin(t * 0.47))), y: geo.size.height * 0.55 + CGFloat(cos(t * 0.67)) * 10, radius: 30)
-                    blob(color: Color(hex: "#57E0E8"), size: 92, x: geo.size.width * (0.84 + 0.13 * CGFloat(cos(t * 0.63 + 1.2))), y: geo.size.height * 0.38 + CGFloat(sin(t * 0.73)) * 8, radius: 24)
-                }
-                .frame(width: geo.size.width, height: geo.size.height)
-            }
+    @ViewBuilder
+    func adaptiveGlassCircle(darkFallback: Bool = false) -> some View {
+        if #available(iOS 26.0, *) {
+            self.glassEffect(.regular.interactive(), in: Circle())
+        } else {
+            self
+                .background(darkFallback ? Color.black.opacity(0.5) : Color.mtCard, in: Circle())
+                .overlay(Circle().stroke(Color.white.opacity(darkFallback ? 0 : 0.35), lineWidth: 0.6))
         }
-        .allowsHitTesting(false)
-        .opacity(isDark ? 0.75 : 1.0)
-    }
-
-    private func blob(color: Color, size: CGFloat, x: CGFloat, y: CGFloat, radius: CGFloat) -> some View {
-        Circle()
-            .fill(color.opacity(isDark ? 0.30 : 0.24))
-            .frame(width: size, height: size)
-            .blur(radius: radius)
-            .position(x: x, y: y)
-    }
-}
-
-/// 每个 Tab 根页面包一层：内容底部自动留出 Dock 高度，Dock 悬浮在安全区上方。
-struct DockHost<Content: View>: View {
-    @EnvironmentObject private var app: AppState
-    private let content: Content
-
-    init(@ViewBuilder content: () -> Content) {
-        self.content = content()
-    }
-
-    var body: some View {
-        content
-            // 底部渐隐覆盖层：内容从 Dock 下方自然淡出，避免零碎控件从 Dock 与 Home 指示条之间露出
-            .overlay(alignment: .bottom) {
-                LinearGradient(
-                    colors: [Color.mtBackground.opacity(0), Color.mtBackground.opacity(0.96)],
-                    startPoint: .top,
-                    endPoint: .bottom
-                )
-                .frame(height: 138)
-                .ignoresSafeArea(edges: .bottom)
-                .allowsHitTesting(false)
-            }
-            .safeAreaInset(edge: .bottom, spacing: 0) {
-                LiquidGlassDock(selection: $app.selectedTab, unread: app.unreadMessages)
-                    .padding(.horizontal, 22)
-                    .padding(.top, 8)
-                    .padding(.bottom, 3)
-            }
     }
 }

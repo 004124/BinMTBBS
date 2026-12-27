@@ -12,37 +12,26 @@ struct RootView: View {
             } else {
                 TabView(selection: $app.selectedTab) {
                     NavigationStack {
-                        DockHost {
-                            HomeView().withAppDestinations()
-                        }
-                        .toolbar(.hidden, for: .tabBar)
+                        HomeView().withAppDestinations()
                     }
                     .tabItem { Label("首页", systemImage: "house.fill") }
                     .tag(AppTab.home)
 
                     NavigationStack {
-                        DockHost {
-                            ForumsView().withAppDestinations()
-                        }
-                        .toolbar(.hidden, for: .tabBar)
+                        ForumsView().withAppDestinations()
                     }
                     .tabItem { Label("版块", systemImage: "square.grid.2x2.fill") }
                     .tag(AppTab.forums)
 
                     NavigationStack {
-                        DockHost {
-                            MessagesView().withAppDestinations()
-                        }
-                        .toolbar(.hidden, for: .tabBar)
+                        MessagesView().withAppDestinations()
                     }
                     .tabItem { Label("消息", systemImage: "bubble.left.and.bubble.right.fill") }
+                    .badge(app.unreadMessages)
                     .tag(AppTab.messages)
 
                     NavigationStack {
-                        DockHost {
-                            ProfileView().withAppDestinations()
-                        }
-                        .toolbar(.hidden, for: .tabBar)
+                        ProfileView().withAppDestinations()
                     }
                     .tabItem { Label("我的", systemImage: "person.crop.circle.fill") }
                     .tag(AppTab.profile)

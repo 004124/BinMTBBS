@@ -251,7 +251,9 @@ final class HTTPClient {
             attempts += 1
             result = try await rawRequest(path: path, method: method, query: query, form: form, multipart: multipart, headers: headers, referer: referer, desktop: desktop)
         }
-        if isChallenge(result) || result.status == 403 || result.status == 429 || (result.data.isEmpty && result.status != 204 && result.status != 304) {
+        // 注意：部分 Discuz AJAX/表单接口成功时返回 HTTP 200 + 空响应体，
+        // 不能把空 200 一律当成 WAF 拦截；只有挑战页、403、429 才判定为被拦截。
+        if isChallenge(result) || result.status == 403 || result.status == 429 {
             throw APIError.blocked(result.status)
         }
         if desktop { SessionManager.shared.deleteCookie(named: "mobile") }

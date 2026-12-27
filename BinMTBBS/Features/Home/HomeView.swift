@@ -133,9 +133,15 @@ final class HomeViewModel: ObservableObject {
         if showLoading && threads.isEmpty { isLoading = true }
         isRefreshing = true
         error = nil
-        async let portalTask: Void = refreshPortal()
-        async let feedTask: Void = loadFirstPage(for: tab, showLoading: showLoading)
-        _ = await (portalTask, feedTask)
+        // 先请求首页门户建立会话（saltkey/sid + WAF Cookie），再请求热帖 AJAX。
+        // 之前两者并发，冷启动时热帖插件可能因尚无会话返回空列表，需要手动刷新一次才出现帖子。
+        await refreshPortal()
+        await loadFirstPage(for: tab, showLoading: showLoading)
+        if threads.isEmpty && !Task.isCancelled {
+            // 弱网 / 会话刚建立时自动再试一次，避免首屏停在空状态
+            error = nil
+            await loadFirstPage(for: tab, showLoading: false)
+        }
         isLoading = false
         isRefreshing = false
     }
