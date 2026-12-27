@@ -510,7 +510,8 @@ struct SignInView: View {
         .toolbar(.hidden, for: .tabBar)
         .refreshable { await vm.load(force: true) }
         .task(id: app.isLoggedIn) {
-            if app.isLoggedIn { await vm.load() }
+            // 每次进入签到页 / 登录态变化都强制刷新，避免沿用上一次的“已签到”状态
+            if app.isLoggedIn { await vm.load(force: true) }
         }
     }
 
