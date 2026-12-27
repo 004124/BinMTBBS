@@ -52,6 +52,7 @@ jobs:
             echo "captured $name"
           }
           capture 01-home
+          capture 18-home-feed -smokeHomeFeed
           capture 02-login -smokeRoute login
           capture 03-forums -smokeRoute forums
           capture 04-thread -smokeRoute thread 178699

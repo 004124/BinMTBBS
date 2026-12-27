@@ -200,46 +200,57 @@ struct HomeView: View {
     @State private var showComposePicker = false
 
     var body: some View {
-        ScrollView {
-            LazyVStack(spacing: 14) {
-                HeroHeaderView(showComposePicker: $showComposePicker)
+        ScrollViewReader { proxy in
+            ScrollView {
+                LazyVStack(spacing: 14) {
+                    HeroHeaderView(showComposePicker: $showComposePicker)
 
-                quickActions
+                    quickActions
 
-                if !vm.portal.ticker.isEmpty {
-                    tickerStrip
-                }
-                if !vm.portal.hotForums.isEmpty {
-                    hotForumsStrip
-                }
-                if !vm.portal.topThreads.isEmpty {
-                    topThreadsCard
-                }
-
-                feedTabs
-                    .padding(.top, 2)
-
-                feedContent
-            }
-            .padding(.horizontal, 16)
-            .padding(.top, 8)
-            .padding(.bottom, 30)
-        }
-        .background(Color.mtBackground.ignoresSafeArea())
-        .toolbar(.hidden, for: .navigationBar)
-        .refreshable { await vm.refresh(showLoading: false) }
-        .task { await vm.initialLoad() }
-        .sheet(isPresented: $showComposePicker) {
-            NavigationStack {
-                ForumPickerView()
-                    .withAppDestinations()
-                    .toolbar {
-                        ToolbarItem(placement: .topBarLeading) {
-                            Button("关闭") { showComposePicker = false }
-                        }
+                    if !vm.portal.ticker.isEmpty {
+                        tickerStrip
                     }
+                    if !vm.portal.hotForums.isEmpty {
+                        hotForumsStrip
+                    }
+                    if !vm.portal.topThreads.isEmpty {
+                        topThreadsCard
+                    }
+
+                    feedTabs
+                        .padding(.top, 2)
+                        .id("home-feed")
+
+                    feedContent
+                }
+                .padding(.horizontal, 16)
+                .padding(.top, 8)
+                .padding(.bottom, 30)
             }
-            .environmentObject(app)
+            .background(Color.mtBackground.ignoresSafeArea())
+            .toolbar(.hidden, for: .navigationBar)
+            .refreshable { await vm.refresh(showLoading: false) }
+            .task {
+                await vm.initialLoad()
+                #if DEBUG
+                if ProcessInfo.processInfo.arguments.contains("-smokeHomeFeed") {
+                    try? await Task.sleep(nanoseconds: 900_000_000)
+                    proxy.scrollTo("home-feed", anchor: .top)
+                }
+                #endif
+            }
+            .sheet(isPresented: $showComposePicker) {
+                NavigationStack {
+                    ForumPickerView()
+                        .withAppDestinations()
+                        .toolbar {
+                            ToolbarItem(placement: .topBarLeading) {
+                                Button("关闭") { showComposePicker = false }
+                            }
+                        }
+                }
+                .environmentObject(app)
+            }
         }
     }
 

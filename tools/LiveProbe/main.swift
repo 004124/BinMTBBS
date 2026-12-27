@@ -2,22 +2,27 @@ import Foundation
 
 let semaphore = DispatchSemaphore(value: 0)
 Task {
-    let http = HTTPClient()
+    // 1) 冷启动直接取热帖：内部会先预热门户建立会话，再取 Comiis 热帖 AJAX
     do {
-        let raw = try await http.get("misc.php", query: ["mod": "ranklist", "type": "member", "view": "credit", "mobile": "2"])
-        let root = HTMLParser.parse(raw.text)
-        let boxes = root.all { $0.hasClass("comiis_ranklist_box") }
-        print("RANK boxes", boxes.count)
-        for (i, b) in boxes.enumerated() {
-            let anchors = b.findAll("a").filter { $0.attr("href").contains("uid=") }
-            print("RANK box", i, b.tag, b.attr("class"), "allA", b.findAll("a").count, "uidA", anchors.count, "text", b.text.prefix(40))
-            if let a = anchors.first { print("RANK first href", a.attr("href")) }
-        }
-        let all = root.findAll("a").filter { $0.attr("href").contains("uid=") }
-        print("RANK all anchors", all.count, "first", all.first?.attr("href") ?? "none", "uid", all.first.map { ForumHTML.uidFromHref($0.attr("href")) } ?? -1, "containsDo", all.first?.attr("href").contains("do=profile") ?? false)
-        let parsed = MiscParser.parseRankings(raw.text)
-        print("RANK parsed", parsed.count)
-    } catch { print("PROBE ERROR", error.localizedDescription) }
+        let feed = try await DiscuzAPI.shared.fetchHotFeed(page: 1)
+        print("FRESH HOT FEED:", feed.threads.count, "|", feed.threads.first?.title ?? "", "|", feed.threads.first?.forumName ?? "")
+        let portal = try await DiscuzAPI.shared.fetchHomePortal()
+        print("PORTAL:", portal.hotForums.count, "forums,", portal.topThreads.count, "top threads")
+        let feed2 = try await DiscuzAPI.shared.fetchHotFeed(page: 1)
+        print("AFTER PORTAL FEED:", feed2.threads.count)
+    } catch {
+        print("FEED ERROR:", error.localizedDescription)
+    }
+    // 2) 游客提交点评：应走到登录校验（notLoggedIn）或业务提示，而不是 "站点安全校验未通过（HTTP 200）"
+    do {
+        let detail = try await DiscuzAPI.shared.fetchThread(tid: 178699, page: 1)
+        let pid = detail.posts.first?.pid ?? 12329222
+        print("THREAD:", detail.title, "posts", detail.posts.count, "formhash", detail.formhash)
+        let result = try await DiscuzAPI.shared.addComment(tid: 178699, pid: pid, message: "probe", formhash: detail.formhash)
+        print("COMMENT guest unexpected success:", result)
+    } catch {
+        print("COMMENT guest error:", error.localizedDescription)
+    }
     semaphore.signal()
 }
 semaphore.wait()
