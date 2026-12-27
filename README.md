@@ -10,18 +10,19 @@
 
 ## 下载最新版
 
-- **未签名 IPA**：[Releases · v1.0.0 · BinMTBBS-unsigned.ipa](https://github.com/004124/BinMTBBS/releases/download/v1.0.0/BinMTBBS-unsigned.ipa)（需自签后安装）
-- **校验文件**：[BinMTBBS-unsigned.ipa.sha256](https://github.com/004124/BinMTBBS/releases/download/v1.0.0/BinMTBBS-unsigned.ipa.sha256)
+- **未签名 IPA**：[Releases · v1.0.1 · BinMTBBS-unsigned.ipa](https://github.com/004124/BinMTBBS/releases/download/v1.0.1/BinMTBBS-unsigned.ipa)（需自签后安装）
+- **校验文件**：[BinMTBBS-unsigned.ipa.sha256](https://github.com/004124/BinMTBBS/releases/download/v1.0.1/BinMTBBS-unsigned.ipa.sha256)
 - **源码**：`git clone https://github.com/004124/BinMTBBS.git` 或下载 Releases 页面的 Source code
-- 当前版本：`v1.0.0`（含液态玻璃 Dock、开源地址与开发者主页入口）
+- 当前版本：`v1.0.1`（系统 TabView / UITabBarController Liquid Glass、玻璃按钮、评论回复修复、首页自动加载修复；需 Xcode 26 构建）
 
 ## 界面预览
 
-`Screenshots/` 目录保存了模拟器实机运行截图（CI 每次会抓 17 张，这里精选 10 张）：
+`Screenshots/` 目录保存了 iOS 26 模拟器实机运行截图（CI 每次会抓 18 张，这里精选 11 张）：
 
 | 文件 | 页面 |
 | --- | --- |
 | `Screenshots/01-home.png` | 首页（浅色） |
+| `Screenshots/18-home-feed.png` | 首页帖子流（冷启动自动加载，无需手动刷新） |
 | `Screenshots/11-dark-home.png` | 首页（深色） |
 | `Screenshots/02-login.png` | 登录 / Cookie 登录 |
 | `Screenshots/03-forums.png` | 版块导航 |
@@ -29,7 +30,7 @@
 | `Screenshots/15-rich-thread.png` | 富文本公告帖 |
 | `Screenshots/07-rankings.png` | 排行榜 |
 | `Screenshots/12-user.png` | 用户主页与留言 |
-| `Screenshots/08-profile.png` | 我的（含开源地址与开发者主页入口、液态玻璃 Dock） |
+| `Screenshots/08-profile.png` | 我的（含开源地址与开发者主页入口、系统 Liquid Glass TabBar） |
 | `Screenshots/17-developer.png` | 开发者主页（UID 124423） |
 
 ## 开源地址与开发者
@@ -43,11 +44,11 @@
 
 | 模块 | 已实现功能 |
 | --- | --- |
-| 首页 | 热帖 / 最新 / 精华三频道、热版推荐、热帖排行、新帖滚动条、下拉刷新、分页加载、离线缓存 |
+| 首页 | 热帖 / 最新 / 精华三频道、冷启动自动加载帖子流（先门户建立会话再取热帖 AJAX，失败自动重试）、热版推荐、热帖排行、新帖滚动条、下拉刷新、分页加载、离线缓存 |
 | 版块 | 版块分组与今日发帖数、站点统计、版块主题列表、7 种排序（全部 / 最新 / 热门 / 精华 / 发帖时间 / 回复查看 / 查看）、置顶主题 |
 | 帖子详情 | 楼主与楼层解析、BBCode 渲染（加粗/斜体/下划线/删除线/颜色/字号/背景/链接/列表/表格/引用/代码块/媒体卡/附件/多图）、正序倒序、翻页加载、直达指定楼层 |
 | 发帖 | 选版块、标题、正文、标签、多图（相册选择）、签名开关、本地草稿自动保存与恢复、保存到论坛草稿箱 |
-| 回复 / 评论 | 回复主题、回复指定楼层（带服务器引用上下文）、楼层评论、图片上传（论坛图床 `img.binmt.cc`） |
+| 回复 / 评论 | 回复主题、回复指定楼层（带服务器引用上下文）、楼层评论、**点击已有评论即可回复对方（自动带 `回复 @对方：`）**、图片上传（论坛图床 `img.binmt.cc`） |
 | 点赞 | 主题点赞 / 取消，楼层回帖点赞 / 取消，状态以帖子页为准复核 |
 | 收藏 / 关注 | 收藏 / 取消收藏、收藏列表与按 `favid` 删除、关注 / 取消关注用户 |
 | 登录 / 注册 | 账号密码登录、安全提问、Cookie 导入登录（图形验证码兜底）、注册（邀请码）、退出登录 |
@@ -57,15 +58,16 @@
 | 搜索 | 全站搜索（Discuz `searchid` 翻页）、搜索历史、登录提示 |
 | 个人资料 | 我的资料、他人主页、统计/积分/资料字段、签名、最近发表、留言板与发留言 |
 | 其他 | 排行榜（积分/发帖/活跃/美女/帅哥）、标签汇、标签主题列表、附件下载（含付费附件两跳握手）、图片全屏查看与缩放、分享帖子链接 |
-| 外观与设置 | 液态玻璃悬浮 Dock、浅色 / 深色 / 跟随系统、触感反馈、清除图片与离线缓存、关于页、开源地址与开发者主页入口 |
+| 外观与设置 | **系统 TabView Liquid Glass TabBar（iOS 26+，UITabBarController 渲染）**、主要 / 次要按钮与悬浮按钮系统玻璃效果、浅色 / 深色 / 跟随系统、触感反馈、清除图片与离线缓存、关于页、开源地址与开发者主页入口 |
 
 ## 二、体验细节
 
 - **原生内容渲染**：不套 WebView。自研 HTML DOM 解析 + BBCode 结果渲染为 SwiftUI 文本块、图片网格、表格、代码块、引用、附件卡与媒体卡。
-- **液态玻璃 Dock**：底部悬浮胶囊导航，使用 `.ultraThinMaterial` 模糊、流动光斑（TimelineView 驱动）、顶部镜面高光、双层折射描边、选中玻璃透镜（`matchedGeometryEffect` 弹性切换）以及消息未读角标；开启「减弱动态效果」时自动停止光斑流动。
+- **系统 Liquid Glass TabBar**：底部导航改回系统 `TabView` / `UITabBarController`，使用 Xcode 26（iOS 26 SDK）构建；iOS 26 上由系统自动渲染 Liquid Glass 悬浮胶囊 TabBar、选中玻璃透镜与未读数角标，不自定义 `UITabBarAppearance`（避免覆盖系统玻璃材质）。iOS 16–25 自动回退系统默认 TabBar 外观。
+- **系统玻璃按钮**：`PrimaryButtonStyle` 在 iOS 26 使用 `.glassEffect(.regular.tint(.mtAccent).interactive())`；`SecondaryButtonStyle`、发帖悬浮按钮、搜索按钮、帖子底部回复/点赞/收藏玻璃胶囊、分段切换 `PillTabBar` 同样使用系统 `.glassEffect`；iOS 26 以下退回毛玻璃 / 渐变按钮，保持旧系统可用。
 - **图片体验**：`RemoteImage` 带内存缓存 + 磁盘 `URLCache`；全屏查看支持左右翻页、双指缩放、双击缩放；相册图片上传前自动转 JPEG、最长边限制 2560。
 - **省流与离线**：首页门户与三频道第一页写入磁盘缓存，冷启动先展示缓存再静默刷新；下拉刷新保留已有内容。
-- **弱网与反爬**：自动离线求解阿里云 WAF `acw_sc__v2` 挑战并重试；403/429/空响应给出明确错误；网络错误保留本地登录态与缓存内容。
+- **弱网与反爬**：自动离线求解阿里云 WAF `acw_sc__v2` 挑战并重试；仅将挑战页、403、429 判定为拦截，不再把业务接口正常返回的 `HTTP 200 + 空响应体` 误判为安全校验失败；网络错误保留本地登录态与缓存内容。
 - **会话安全**：Cookie 持久化在系统钥匙串（`AfterFirstUnlockThisDeviceOnly`），不保存密码；退出登录同时尽力通知服务端并清理本地 Cookie。
 - **输入体验**：发帖 / 回复自动保存本地草稿，图片上传进度可见，失败保留编辑内容；键盘上方「收起」按钮。
 - **无障碍与适配**：动态颜色、深浅色适配、iPad 支持、长文本可选择复制、SF Symbols。
@@ -98,9 +100,9 @@ BinMTBBS/
 │   └── gen_pbxproj.js             # 工程文件生成器
 └── .github/workflows/
     ├── build-ios.yml              # 冒烟 + 未签名 IPA
-    ├── simulator-smoke.yml        # 模拟器安装、启动、17 张页面截图
-    ├── parser-smoke.yml           # 仅解析层回归
-    └── live-probe.yml             # 线上抓取探针
+    ├── simulator-smoke.yml        # macOS 26 / iOS 26 模拟器安装、启动、18 张页面截图
+    ├── parser-smoke.yml           # 仅解析层回归（macOS 15）
+    └── live-probe.yml             # 线上抓取探针（macOS 15）
 ```
 
 ## 四、关键实现说明
@@ -127,7 +129,7 @@ BinMTBBS/
 | 注册 | `GET member.php?mod=register213&mobile=2` → `POST 表单 action` |
 | 发帖 | `GET forum.php?mod=post&action=newthread&fid=&mobile=2` → `POST ...&topicsubmit=yes` |
 | 回复 | `POST forum.php?mod=post&action=reply&fid=&tid=&replysubmit=yes&mobile=2` |
-| 评论 | `POST forum.php?mod=post&action=comment&tid=&pid=&commentsubmit=yes&mobile=2`（失败回退 `action=reply&comment=yes`） |
+| 评论 / 回复评论 | `POST forum.php?mod=post&action=reply&comment=yes&tid=&pid=&commentsubmit=yes&infloat=yes&handlekey=comment&mobile=2`，表单字段 `formhash`、`message`、`handlekey=comment`、`commentsubmit=yes`（与 Discuz `post_newreply.php` 的点评分支一致） |
 | 主题赞 | `GET forum.php?mod=misc&action=recommend&do=add&tid=&hash=&inajax=1`；取消 `plugin.php?id=comiis_app&comiis=re_recommend&tid=` |
 | 回帖赞 | `GET forum.php?mod=misc&action=postreview&do=support&tid=&pid=&hash=&inajax=1`；取消 `plugin.php?id=comiis_app&comiis=re_hotreply&tid=&pid=` |
 | 收藏 | `POST home.php?mod=spacecp&ac=favorite&type=thread&id=&favoritesubmit=yes` / `op=delete&deletesubmit=yes` |
@@ -152,7 +154,7 @@ BinMTBBS/
 
 ### 方式 A：Xcode
 
-1. 用 Xcode 15 或更新版本打开 `BinMTBBS.xcodeproj`。
+1. 用 Xcode 26 或更新版本打开 `BinMTBBS.xcodeproj`（工程使用 iOS 26 SDK 的 `.glassEffect` 系统液态玻璃 API，部署目标仍为 iOS 16.0；Xcode 15/16 无法编译这些 API）。
 2. 选择 `BinMTBBS` target → Signing & Capabilities → 选择自己的 Team，必要时改 Bundle ID。
 3. 连接 iPhone 运行，或 Archive 导出 IPA。
 
@@ -173,7 +175,7 @@ open BinMTBBS.xcodeproj
 
 ## 六、验证记录
 
-已在 GitHub Actions `macos-15` + Xcode 16.4 上实际执行：
+已在 GitHub Actions `macos-26` + Xcode 26.6（iOS 26.5 SDK）上实际执行：
 
 1. **解析层冒烟测试**（`tools/ParserSmoke/main.swift`）：全部断言通过（`RESULT failures=0`）。
    - WAF 离线求解与浏览器结果一致
@@ -182,10 +184,11 @@ open BinMTBBS.xcodeproj
    - 富文本主题 156696：2 张表格解析
    - 相册图片列表 4 张、用户资料全部字段、登录/注册动态字段映射
    - 排行榜、标签、留言、私信列表/正文、提醒 `ptid/pid` 跳转
-2. **未签名 IPA 构建成功**：`** BUILD SUCCEEDED **`。液态玻璃 Dock 与「开源与开发者」入口的验证构建为提交 `e0f57ed3`，产物 `2,172,367` 字节，SHA-256 `ff33fb05381d3581931fe9921c7892b627891cda6ced7058c39a3d7e644d9248`。
-3. **iOS 模拟器运行截图**（iPhone 16，iOS 18）：安装、启动、渲染 17 个页面并上传截图；包括浅色/深色首页（含液态玻璃 Dock）、登录、注册入口、版块、版块主题列表、帖子详情、富文本帖子、搜索、排行榜、我的（含开源地址 / 开发者主页 / 液态玻璃 Dock）、签到、消息、他人主页、开发者主页（UID 124423）、标签、关于。
-4. **线上探针**（`tools/LiveProbe/main.swift`）：实际请求站点，验证首页中文、热帖 AJAX、版块、帖子正文、排行榜、标签与用户资料解析正常。
-5. **未在真机执行的部分**：登录后的写操作（发帖 / 回复 / 评论 / 点赞 / 收藏 / 私信发送 / 签到 / 图片上传）依赖真实账号，仓库不含任何账号或 Cookie，未在 CI 中执行；对应实现依据站点实际表单与公开客户端抓包整理，首次在真机使用时如遇站点提示，会原样显示服务端文案而不静默失败。
+2. **未签名 IPA 构建成功**：v1.0.1 验证构建提交 `4be977f6`，`** BUILD SUCCEEDED **`，产物 `2,303,204` 字节，SHA-256 `d3b897898d4126169a64717127d5c077c66a07b987759e7c6eb740e10b31224b`。
+3. **iOS 26 模拟器实机截图**（iPhone，iOS 26.5）：安装、启动并渲染 18 个页面；底部为系统 `TabView` / `UITabBarController` 自动渲染的 Liquid Glass 胶囊 TabBar，`18-home-feed.png` 证明冷启动后首页帖子流自动加载（无需手动刷新），`04-thread.png` 展示系统玻璃导航按钮与悬浮玻璃底栏，`08-profile.png` 展示开源地址与开发者主页入口，`17-developer.png` 为 UID 124423 作者主页。
+4. **首页自动加载修复**：`HomeViewModel.refresh` 改为先请求门户建立 `saltkey/sid` 会话，再请求 Comiis 热帖 AJAX，空列表自动重试一次；`fetchHotFeed` 在无会话时也会先预热门户页。模拟器冷启动截图直接出现帖子流。
+5. **评论回复修复**：按 Discuz 官方 `post_newreply.php` 点评分支改为 `action=reply&comment=yes&commentsubmit=yes`，并修复 `HTTPClient` 把成功接口的 `HTTP 200 + 空响应体` 误判为 WAF 拦截的问题；帖子内每条已有评论均可点击，弹出「回复 @对方」并自动预填前缀。
+6. **构建 / 真机验证边界**：模拟器与未签名 IPA 构建均已通过；登录后的真实发帖、回复、评论、私信发送、签到、图片上传依赖真实账号与 Cookie，仓库不含任何凭证，未在 CI 中执行写操作。评论接口修复依据 Discuz 官方处理分支，首次真机使用时如服务端返回业务提示，App 会原样显示。
 
 ## 七、已知限制与排查
 
