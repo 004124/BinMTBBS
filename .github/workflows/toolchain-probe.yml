@@ -1,0 +1,21 @@
+name: toolchain-probe
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - '.github/workflows/toolchain-probe.yml'
+jobs:
+  probe:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [macos-15, macos-26, macos-latest]
+    runs-on: ${{ matrix.os }}
+    continue-on-error: true
+    steps:
+      - name: Show Xcode and SDK versions
+        run: |
+          sw_vers
+          xcodebuild -version
+          xcrun --sdk iphoneos --show-sdk-version
+          xcodebuild -showsdks | head -30
