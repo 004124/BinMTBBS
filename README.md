@@ -10,17 +10,19 @@
 
 ## 下载最新版
 
-- **未签名 IPA**：[Releases · v1.0.2 · BinMTBBS-unsigned.ipa](https://github.com/004124/BinMTBBS/releases/download/v1.0.2/BinMTBBS-unsigned.ipa)（需自签后安装）
-- **校验文件**：[BinMTBBS-unsigned.ipa.sha256](https://github.com/004124/BinMTBBS/releases/download/v1.0.2/BinMTBBS-unsigned.ipa.sha256)
+- **未签名 IPA**：[Releases · v1.0.3 · BinMTBBS-unsigned.ipa](https://github.com/004124/BinMTBBS/releases/download/v1.0.3/BinMTBBS-unsigned.ipa)（需自签后安装）
+- **校验文件**：[BinMTBBS-unsigned.ipa.sha256](https://github.com/004124/BinMTBBS/releases/download/v1.0.3/BinMTBBS-unsigned.ipa.sha256)
 - **源码**：`git clone https://github.com/004124/BinMTBBS.git` 或下载 Releases 页面的 Source code
-- 当前版本：`v1.0.2`（签到状态修复、点评受限时自动回退楼层回复、系统 Liquid Glass TabView、玻璃按钮、首页自动加载修复；需 Xcode 26 构建）
+- 当前版本：`v1.0.3`（新 MT 软件图标、系统开屏图标与开屏动画图标、签到修复、点评受限自动回退楼层回复、系统 Liquid Glass TabView；需 Xcode 26 构建）
 
 ## 界面预览
 
-`Screenshots/` 目录保存了 iOS 26 模拟器实机运行截图（CI 每次会抓 18 张，这里精选 11 张）：
+`Screenshots/` 目录保存了 iOS 26 模拟器实机运行截图（CI 每次会抓 20 张，这里精选 13 张）：
 
 | 文件 | 页面 |
 | --- | --- |
+| `Screenshots/00-app-icon.png` | 模拟器主屏幕：新 MT 软件图标 |
+| `Screenshots/19-splash.png` | 开屏动画：新 LaunchIcon 图标 |
 | `Screenshots/01-home.png` | 首页（浅色） |
 | `Screenshots/18-home-feed.png` | 首页帖子流（冷启动自动加载，无需手动刷新） |
 | `Screenshots/11-dark-home.png` | 首页（深色） |
@@ -58,7 +60,7 @@
 | 搜索 | 全站搜索（Discuz `searchid` 翻页）、搜索历史、登录提示 |
 | 个人资料 | 我的资料、他人主页、统计/积分/资料字段、签名、最近发表、留言板与发留言 |
 | 其他 | 排行榜（积分/发帖/活跃/美女/帅哥）、标签汇、标签主题列表、附件下载（含付费附件两跳握手）、图片全屏查看与缩放、分享帖子链接 |
-| 外观与设置 | **系统 TabView Liquid Glass TabBar（iOS 26+，UITabBarController 渲染）**、主要 / 次要按钮与悬浮按钮系统玻璃效果、浅色 / 深色 / 跟随系统、触感反馈、清除图片与离线缓存、关于页、开源地址与开发者主页入口 |
+| 外观与设置 | **MT 新图标（1024×1024 满版）、系统开屏图标（UILaunchScreen `UIImageName`）与开屏动画图标**、**系统 TabView Liquid Glass TabBar（iOS 26+，UITabBarController 渲染）**、主要 / 次要按钮与悬浮按钮系统玻璃效果、浅色 / 深色 / 跟随系统、触感反馈、清除图片与离线缓存、关于页、开源地址与开发者主页入口 |
 
 ## 二、体验细节
 
@@ -100,7 +102,7 @@ BinMTBBS/
 │   └── gen_pbxproj.js             # 工程文件生成器
 └── .github/workflows/
     ├── build-ios.yml              # 冒烟 + 未签名 IPA
-    ├── simulator-smoke.yml        # macOS 26 / iOS 26 模拟器安装、启动、18 张页面截图
+    ├── simulator-smoke.yml        # macOS 26 / iOS 26 模拟器安装、启动、20 张页面截图
     ├── parser-smoke.yml           # 仅解析层回归（macOS 15）
     └── live-probe.yml             # 线上抓取探针（macOS 15）
 ```
@@ -185,12 +187,13 @@ open BinMTBBS.xcodeproj
    - 相册图片列表 4 张、用户资料全部字段、登录/注册动态字段映射
    - 排行榜、标签、留言、私信列表/正文、提醒 `ptid/pid` 跳转
    - 签到状态解析：`立即签到` → 未签、`今日已签到` → 已签、缺少按钮且无已签文案 → 未签（防止按钮被误置灰）
-2. **未签名 IPA 构建成功**：v1.0.2 验证构建提交 `3a6c1476`，`** BUILD SUCCEEDED **`，产物 `2,308,506` 字节，SHA-256 `812119331de775c8ec5f047b0b3916956ac84bdd61ca046359daf3dc4c25770a`。
-3. **iOS 26 模拟器实机截图**（iPhone，iOS 26.5）：安装、启动并渲染 18 个页面；底部为系统 `TabView` / `UITabBarController` 自动渲染的 Liquid Glass 胶囊 TabBar，`18-home-feed.png` 证明冷启动后首页帖子流自动加载（无需手动刷新），`04-thread.png` 展示系统玻璃导航按钮与悬浮玻璃底栏，`08-profile.png` 展示开源地址与开发者主页入口，`17-developer.png` 为 UID 124423 作者主页。
+2. **未签名 IPA 构建成功**：v1.0.3 验证构建提交 `ad835513`，`** BUILD SUCCEEDED **`，产物 `2,258,753` 字节，SHA-256 `0b23eb29ffc544a8f2cc1f38784817dabee5b84668a62bd9299d94978e572b09`。
+3. **iOS 26 模拟器实机截图**（iPhone，iOS 26.5）：安装、启动并抓取 20 张截图；`00-app-icon.png` 确认主屏幕使用新 MT 图标，`19-splash.png` 确认开屏动画使用 LaunchIcon；底部为系统 `TabView` / `UITabBarController` 自动渲染的 Liquid Glass 胶囊 TabBar，`18-home-feed.png` 证明冷启动后首页帖子流自动加载（无需手动刷新），`04-thread.png` 展示系统玻璃导航按钮与悬浮玻璃底栏，`08-profile.png` 展示开源地址与开发者主页入口，`17-developer.png` 为 UID 124423 作者主页。
 4. **首页自动加载修复**：`HomeViewModel.refresh` 改为先请求门户建立 `saltkey/sid` 会话，再请求 Comiis 热帖 AJAX，空列表自动重试一次；`fetchHotFeed` 在无会话时也会先预热门户页。模拟器冷启动截图直接出现帖子流。
 5. **评论回复修复**：按 Discuz 官方 `post_newreply.php` 点评分支改为 `action=reply&comment=yes&commentsubmit=yes`，并修复 `HTTPClient` 把成功接口的 `HTTP 200 + 空响应体` 误判为 WAF 拦截的问题；帖子内每条已有评论均可点击，弹出「回复 @对方」并自动预填前缀。若服务端返回“抱歉，您不能点评此帖或帖子尚未找到”（`allowcommentpost` 关闭或楼层不存在），自动回退为引用该楼层的帖子回复（`repquote`），引用被拒时再退化为带 `@对方` 的普通回复。
 6. **线上探针**：冷启动直接调用热帖接口返回 15 条；先门户再热帖同样 15 条；游客提交点评返回 `登录状态已失效，请重新登录`，不再误报“站点安全校验未通过（HTTP 200）”。
 7. **构建 / 真机验证边界**：模拟器与未签名 IPA 构建均已通过；登录后的真实发帖、回复、点评、私信发送、签到、图片上传依赖真实账号与 Cookie，仓库不含任何凭证，未在 CI 中执行写操作。签到按钮与评论回退逻辑已通过解析层测试和接口级验证，首次真机使用时如服务端返回业务提示，App 会原样显示。
+8. **图标与开屏**：`AppIcon.png` 替换为 1024×1024 满版 MT 新图标（无透明通道）；新增 `LaunchIcon.imageset`（128 / 256 / 384 三档）并写入 `Info.plist` 的 `UILaunchScreen.UIImageName`，系统开屏与 `LaunchView` 动画统一使用该图标；模拟器主屏幕与开屏截图均验证通过。
 
 ## 七、已知限制与排查
 
