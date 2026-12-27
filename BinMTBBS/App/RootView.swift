@@ -70,6 +70,12 @@ struct RootView: View {
             return .handled
         })
         .task {
+            #if DEBUG
+            if ProcessInfo.processInfo.arguments.contains("-smokeHoldLaunch") {
+                app.isBootstrapping = true
+                try? await Task.sleep(nanoseconds: 15_000_000_000)
+            }
+            #endif
             await app.bootstrap()
             app.applyDebugLaunchRoute()
         }
@@ -88,17 +94,14 @@ struct LaunchView: View {
         ZStack {
             Color.mtBackground.ignoresSafeArea()
             VStack(spacing: 18) {
-                ZStack {
-                    RoundedRectangle(cornerRadius: 26, style: .continuous)
-                        .fill(Color.mtAccentGradient)
-                        .frame(width: 92, height: 92)
-                        .shadow(color: Color.mtAccent.opacity(0.32), radius: 22, x: 0, y: 12)
-                    Text("MT")
-                        .font(.system(size: 40, weight: .black, design: .rounded))
-                        .foregroundStyle(.white)
-                }
-                .scaleEffect(animate ? 1 : 0.88)
-                .opacity(animate ? 1 : 0.6)
+                Image("LaunchIcon")
+                    .resizable()
+                    .interpolation(.high)
+                    .scaledToFit()
+                    .frame(width: 96, height: 96)
+                    .shadow(color: Color.black.opacity(0.18), radius: 18, x: 0, y: 10)
+                    .scaleEffect(animate ? 1 : 0.88)
+                    .opacity(animate ? 1 : 0.6)
                 VStack(spacing: 6) {
                     Text("MT论坛")
                         .font(.system(size: 23, weight: .bold))

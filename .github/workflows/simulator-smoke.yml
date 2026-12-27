@@ -38,6 +38,10 @@ jobs:
           xcrun simctl boot "$DEVICE" || true
           xcrun simctl bootstatus "$DEVICE" -b
           xcrun simctl install "$DEVICE" "$PWD/build-sim/Debug-iphonesimulator/BinMTBBS.app"
+          mkdir -p screens
+          xcrun simctl terminate "$DEVICE" cc.binmt.bbs >/dev/null 2>&1 || true
+          sleep 3
+          xcrun simctl io "$DEVICE" screenshot "screens/00-app-icon.png" || true
 
       - name: Capture app screens
         run: |
@@ -69,6 +73,7 @@ jobs:
           capture 15-rich-thread -smokeRoute thread 156696
           capture 16-dark-thread -smokeRoute thread 178699 -mtbbs.appearance dark
           capture 17-developer -smokeRoute user 124423
+          capture 19-splash -smokeHoldLaunch
           xcrun simctl spawn "$SIM_DEVICE" log show --last 4m --predicate 'process == "BinMTBBS"' --style compact | tail -160 || true
 
       - name: Upload screenshots
